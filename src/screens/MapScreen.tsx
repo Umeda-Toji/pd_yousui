@@ -19,6 +19,7 @@ type Props = {
   onStartMission: () => void
   onSetDebugPosition: (p: LatLng) => void
   onClearDebugPosition: () => void
+  onRetryGeo: () => void
   onOpenList: () => void
   onOpenComplete: () => void
   onHome: () => void
@@ -41,6 +42,7 @@ export function MapScreen(props: Props) {
           gpsPosition={props.gpsPosition}
           usingDebugPosition={props.usingDebugPosition}
           onClearDebugPosition={props.onClearDebugPosition}
+          onRetry={props.onRetryGeo}
         />
         {props.debug && !props.usingDebugPosition && (
           <div className="banner banner-debug">🛠 デバッグ：地図をタップ／長押しすると現在地を動かせます</div>

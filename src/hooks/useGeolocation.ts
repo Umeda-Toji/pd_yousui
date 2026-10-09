@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { GeoError, Position } from '../types'
 import { logAccuracy } from '../lib/log'
 
@@ -15,6 +15,8 @@ const OPTIONS: PositionOptions = {
 export function useGeolocation(enabled: boolean) {
   const [position, setPosition] = useState<Position | null>(null)
   const [error, setError] = useState<GeoError | null>(null)
+  // 値を変えると watchPosition を張り直す（設定で許可したあとの再取得用）
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (!enabled || !supported) return
@@ -33,7 +35,12 @@ export function useGeolocation(enabled: boolean) {
       OPTIONS,
     )
     return () => navigator.geolocation.clearWatch(id)
-  }, [enabled])
+  }, [enabled, attempt])
 
-  return { position, error: supported ? error : ('unsupported' as const) }
+  const retry = useCallback(() => {
+    setError(null)
+    setAttempt((n) => n + 1)
+  }, [])
+
+  return { position, error: supported ? error : ('unsupported' as const), retry }
 }

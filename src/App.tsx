@@ -184,6 +184,7 @@ export default function App() {
         onStartMission={() => setDismissedId(null)}
         onSetDebugPosition={handleSetDebugPosition}
         onClearDebugPosition={() => setDebugPosition(null)}
+        onRetryGeo={geo.retry}
         onOpenList={() => setScreen('list')}
         onOpenComplete={() => setScreen('complete')}
         onHome={() => setScreen('home')}
