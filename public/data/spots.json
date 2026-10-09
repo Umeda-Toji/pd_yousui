@@ -1,0 +1,80 @@
+{
+  "course": {
+    "name": "（コース名 TODO）",
+    "center": { "lat": 36.5613, "lng": 136.6562 },
+    "zoom": 16,
+    "triggerRadiusM": 30
+  },
+  "spots": [
+    {
+      "id": "spot-01",
+      "name": "（スポット名 TODO）ダミー1",
+      "lat": 36.5625,
+      "lng": 136.6548,
+      "mission": "（ミッション文 TODO）例: 石橋を見つけよう！",
+      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）ダミーバッジ1", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-02",
+      "name": "（スポット名 TODO）ダミー2",
+      "lat": 36.5619,
+      "lng": 136.6575,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢B」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 1
+      },
+      "reward": { "label": "（バッジ名 TODO）ダミーバッジ2", "emoji": "🌊" }
+    },
+    {
+      "id": "spot-03",
+      "name": "（スポット名 TODO）ダミー3",
+      "lat": 36.5606,
+      "lng": 136.6583,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢C」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 2
+      },
+      "reward": { "label": "（バッジ名 TODO）ダミーバッジ3", "emoji": "🐟" }
+    },
+    {
+      "id": "spot-04",
+      "name": "（スポット名 TODO）ダミー4",
+      "lat": 36.5598,
+      "lng": 136.6556,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）ダミーバッジ4", "emoji": "🌉" }
+    },
+    {
+      "id": "spot-05",
+      "name": "（スポット名 TODO）ダミー5",
+      "lat": 36.5608,
+      "lng": 136.6538,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢B」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 1
+      },
+      "reward": { "label": "（バッジ名 TODO）ダミーバッジ5", "emoji": "⭐" }
+    }
+  ]
+}

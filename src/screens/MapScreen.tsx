@@ -1,0 +1,82 @@
+import type { Course, GeoError, LatLng, Position, Spot } from '../types'
+import { MapView } from '../components/MapView'
+import { ProgressBar } from '../components/ProgressBar'
+import { GeoStatus } from '../components/GeoStatus'
+import { formatDistance } from '../lib/distance'
+
+type Props = {
+  course: Course
+  triggerRadiusM: number
+  spots: Spot[]
+  clearedIds: string[]
+  position: Position | null
+  gpsPosition: Position | null
+  geoError: GeoError | null
+  debug: boolean
+  usingDebugPosition: boolean
+  nearest: { spot: Spot; distanceM: number } | null
+  canStartMission: boolean
+  onStartMission: () => void
+  onSetDebugPosition: (p: LatLng) => void
+  onClearDebugPosition: () => void
+  onOpenList: () => void
+  onOpenComplete: () => void
+  onHome: () => void
+}
+
+export function MapScreen(props: Props) {
+  const { course, spots, clearedIds, position, nearest, canStartMission } = props
+  const allCleared = spots.length > 0 && spots.every((s) => clearedIds.includes(s.id))
+
+  let nearestText = '現在地がわかると、スポットまでの距離が出ます'
+  if (allCleared) nearestText = '🎉 すべてのスポットをクリアしたよ！'
+  else if (nearest && position) nearestText = `いちばん近いスポットまで ${formatDistance(nearest.distanceM)}`
+
+  return (
+    <main className="screen map-screen">
+      <header className="map-header">
+        <ProgressBar cleared={clearedIds.length} total={spots.length} />
+        <GeoStatus
+          error={props.geoError}
+          gpsPosition={props.gpsPosition}
+          usingDebugPosition={props.usingDebugPosition}
+          onClearDebugPosition={props.onClearDebugPosition}
+        />
+        {props.debug && !props.usingDebugPosition && (
+          <div className="banner banner-debug">🛠 デバッグ：地図をタップ／長押しすると現在地を動かせます</div>
+        )}
+      </header>
+
+      <MapView
+        course={course}
+        spots={spots}
+        clearedIds={clearedIds}
+        position={position}
+        onMapClick={props.debug ? props.onSetDebugPosition : undefined}
+      />
+
+      <footer className="map-footer">
+        <p className="nearest" aria-live="polite">
+          {nearestText}
+        </p>
+        {allCleared ? (
+          <button type="button" className="btn btn-primary" onClick={props.onOpenComplete}>
+            コンプリート！
+          </button>
+        ) : (
+          <button type="button" className="btn btn-primary" disabled={!canStartMission} onClick={props.onStartMission}>
+            {canStartMission ? 'ミッション開始' : `スポットに近づこう（${props.triggerRadiusM}m以内）`}
+          </button>
+        )}
+        <div className="btn-row">
+          <button type="button" className="btn" onClick={props.onOpenList}>
+            スポット一覧
+          </button>
+          <button type="button" className="btn" onClick={props.onHome}>
+            ホーム
+          </button>
+        </div>
+      </footer>
+    </main>
+  )
+}
