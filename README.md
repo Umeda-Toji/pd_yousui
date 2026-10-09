@@ -36,6 +36,27 @@ npm run lint
 Netlify（ドラッグ＆ドロップ）や GitHub Pages に置くと、そのまま HTTPS で開けます
 （`vite.config.ts` で `base: './'` にしてあるので、サブパスでも動きます）。
 
+## Androidアプリ（Capacitor）
+
+同じWebコードを Capacitor で包んで APK にしています（`android/` ディレクトリ）。
+
+```sh
+npm run android:sync   # Webをビルドして android/ に反映
+npm run android:open   # Android Studio で開く（▶ で実機/エミュレーターに実行）
+```
+
+コマンドラインで APK を作る場合（JDK 21 を使う。Android Studio 付属の JDK 25 は Gradle 8.14 が未対応）:
+
+```sh
+cd android
+JAVA_HOME="C:/Program Files/Eclipse Adoptium/jdk-21.0.9.10-hotspot" ./gradlew assembleDebug
+# → android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+- 位置情報の権限（`ACCESS_FINE_LOCATION` など）は `android/app/src/main/AndroidManifest.xml` に追加済み。初回起動時に許可ダイアログが出ます
+- アプリ版では URL パラメータが使えないため、`?debug=1` の疑似現在地は使えません。エミュレーターでは「Extended controls → Location」で位置を動かして確認します
+- 地図タイルは OpenStreetMap の公開サーバーを使っています。試作・少人数の検証なら問題ありませんが、配布規模が大きくなる場合は別のタイル提供元を検討してください
+
 ## localStorage
 
 | キー | 内容 |
