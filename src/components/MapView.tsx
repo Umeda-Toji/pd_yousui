@@ -53,6 +53,8 @@ export function MapView({ course, spots, clearedIds, position, onMapClick }: Pro
       map.fitBounds(L.latLngBounds(spots.map((s) => [s.lat, s.lng])), { padding: [48, 48], maxZoom: course.zoom })
     }
     spotLayerRef.current = L.layerGroup().addTo(map)
+    // 現在地はピン（markerPane: z-index 600）より上に描く
+    map.createPane('me').style.zIndex = '650'
     meLayerRef.current = L.layerGroup().addTo(map)
     // contextmenu はスマホの長押しでも発生する
     const handleClick = (e: L.LeafletMouseEvent) => {
@@ -93,6 +95,7 @@ export function MapView({ course, spots, clearedIds, position, onMapClick }: Pro
         weight: 1,
         fillOpacity: 0.1,
         interactive: false,
+        pane: 'me',
       }).addTo(layer)
     }
     L.circleMarker([position.lat, position.lng], {
@@ -102,6 +105,7 @@ export function MapView({ course, spots, clearedIds, position, onMapClick }: Pro
       fillColor: '#1e88e5',
       fillOpacity: 1,
       interactive: false,
+      pane: 'me',
     }).addTo(layer)
   }, [position])
 
@@ -113,7 +117,8 @@ export function MapView({ course, spots, clearedIds, position, onMapClick }: Pro
     <div className="map-wrap">
       <div ref={containerRef} className="map" />
       <button type="button" className="map-locate" onClick={recenter} disabled={!position} aria-label="現在地にもどる">
-        ◎
+        <span aria-hidden="true">◎</span>
+        現在地
       </button>
     </div>
   )
