@@ -78,17 +78,17 @@
     },
     {
       "id": "spot-06",
-      "name": "（スポット名 TODO）ダミー6（野々市市横宮町）",
+      "name": "ホームラン川",
       "lat": 36.537625,
       "lng": 136.616874,
-      "mission": "（ミッション文 TODO）",
-      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。",
+      "mission": "ノリ打ちで生涯収支プラスにしよう！",
+      "explanation": "ノリ打ちしてみんなでお金を稼いでいこう",
       "quiz": {
-        "question": "（問題文 TODO）ダミー問題：正解は「選択肢C」です",
-        "choices": ["選択肢A", "選択肢B", "選択肢C"],
-        "answerIndex": 2
+        "question": "生涯収支",
+        "choices": ["プラス", "マイナス"],
+        "answerIndex": 0
       },
-      "reward": { "label": "（バッジ名 TODO）ダミーバッジ6", "emoji": "📍" }
+      "reward": { "label": "ホームラン川", "emoji": "📍" }
     }
   ]
 }
