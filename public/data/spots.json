@@ -8,87 +8,241 @@
   "spots": [
     {
       "id": "spot-01",
-      "name": "（スポット名 TODO）ダミー1",
-      "lat": 36.5625,
-      "lng": 136.6548,
-      "mission": "（ミッション文 TODO）例: 石橋を見つけよう！",
-      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。",
+      "name": "大野庄用水",
+      "lat": 36.5649742,
+      "lng": 136.649607,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
       "quiz": {
         "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
         "choices": ["選択肢A", "選択肢B", "選択肢C"],
         "answerIndex": 0
       },
-      "reward": { "label": "（バッジ名 TODO）ダミーバッジ1", "emoji": "🏅" }
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
     },
     {
       "id": "spot-02",
-      "name": "（スポット名 TODO）ダミー2",
-      "lat": 36.5619,
-      "lng": 136.6575,
+      "name": "大野庄用水碑",
+      "lat": 36.5639955,
+      "lng": 136.64990419999998,
       "mission": "（ミッション文 TODO）",
-      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。",
+      "explanation": "",
       "quiz": {
-        "question": "（問題文 TODO）ダミー問題：正解は「選択肢B」です",
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
         "choices": ["選択肢A", "選択肢B", "選択肢C"],
-        "answerIndex": 1
+        "answerIndex": 0
       },
-      "reward": { "label": "（バッジ名 TODO）ダミーバッジ2", "emoji": "🌊" }
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
     },
     {
       "id": "spot-03",
-      "name": "（スポット名 TODO）ダミー3",
-      "lat": 36.5606,
-      "lng": 136.6583,
+      "name": "犀川三箇用水堰",
+      "lat": 36.552792200000006,
+      "lng": 136.6569611,
       "mission": "（ミッション文 TODO）",
-      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。",
+      "explanation": "",
       "quiz": {
-        "question": "（問題文 TODO）ダミー問題：正解は「選択肢C」です",
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
         "choices": ["選択肢A", "選択肢B", "選択肢C"],
-        "answerIndex": 2
+        "answerIndex": 0
       },
-      "reward": { "label": "（バッジ名 TODO）ダミーバッジ3", "emoji": "🐟" }
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
     },
     {
       "id": "spot-04",
-      "name": "（スポット名 TODO）ダミー4",
-      "lat": 36.5598,
-      "lng": 136.6556,
+      "name": "長町武家屋敷跡",
+      "lat": 36.5637517,
+      "lng": 136.6510146,
       "mission": "（ミッション文 TODO）",
-      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。",
+      "explanation": "",
       "quiz": {
         "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
         "choices": ["選択肢A", "選択肢B", "選択肢C"],
         "answerIndex": 0
       },
-      "reward": { "label": "（バッジ名 TODO）ダミーバッジ4", "emoji": "🌉" }
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
     },
     {
       "id": "spot-05",
-      "name": "（スポット名 TODO）ダミー5",
-      "lat": 36.5608,
-      "lng": 136.6538,
+      "name": "鞍月用水（香林坊）",
+      "lat": 36.5624061,
+      "lng": 136.652764,
       "mission": "（ミッション文 TODO）",
-      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。",
-      "quiz": {
-        "question": "（問題文 TODO）ダミー問題：正解は「選択肢B」です",
-        "choices": ["選択肢A", "選択肢B", "選択肢C"],
-        "answerIndex": 1
-      },
-      "reward": { "label": "（バッジ名 TODO）ダミーバッジ5", "emoji": "⭐" }
-    },
-    {
-      "id": "spot-06",
-      "name": "（スポット名 TODO）ダミー6（野々市工大前駅）",
-      "lat": 36.53237968471707,
-      "lng": 136.6217611653644,
-      "mission": "（ミッション文 TODO）",
-      "explanation": "（解説文 TODO）これは｜仮《かり》の｜解説文《かいせつぶん》です。石川県野々市市本町2丁目7。",
+      "explanation": "",
       "quiz": {
         "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
         "choices": ["選択肢A", "選択肢B", "選択肢C"],
         "answerIndex": 0
       },
-      "reward": { "label": "（バッジ名 TODO）ダミーバッジ6", "emoji": "🚉" }
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-06",
+      "name": "鞍月用水碑（高岡町）",
+      "lat": 36.5676118,
+      "lng": 136.6510803,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-07",
+      "name": "鞍月用水せせらぎ広場",
+      "lat": 36.574438199999996,
+      "lng": 136.64582959999998,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-08",
+      "name": "西外惣構跡 旧宮内橋詰遺構",
+      "lat": 36.5602766,
+      "lng": 136.6568892,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-09",
+      "name": "東内惣構 枯木橋南遺構",
+      "lat": 36.5705624,
+      "lng": 136.6638235,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-10",
+      "name": "九人橋川",
+      "lat": 36.565852199999995,
+      "lng": 136.6650436,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-11",
+      "name": "辰巳用水 東岩取水口",
+      "lat": 36.4990066,
+      "lng": 136.71367540000003,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-12",
+      "name": "辰巳用水（錦町）",
+      "lat": 36.534331699999996,
+      "lng": 136.6886892,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-13",
+      "name": "辰巳用水遊歩道（錦町）",
+      "lat": 36.5401507,
+      "lng": 136.6858117,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-14",
+      "name": "兼六園 花見橋",
+      "lat": 36.5617264,
+      "lng": 136.6635272,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-15",
+      "name": "兼六園 翠滝",
+      "lat": 36.5625561,
+      "lng": 136.66129859999998,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-16",
+      "name": "玉泉院丸庭園",
+      "lat": 36.5652682,
+      "lng": 136.6573012,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
+    },
+    {
+      "id": "spot-17",
+      "name": "長坂用水",
+      "lat": 36.5299445,
+      "lng": 136.6791685,
+      "mission": "（ミッション文 TODO）",
+      "explanation": "",
+      "quiz": {
+        "question": "（問題文 TODO）ダミー問題：正解は「選択肢A」です",
+        "choices": ["選択肢A", "選択肢B", "選択肢C"],
+        "answerIndex": 0
+      },
+      "reward": { "label": "（バッジ名 TODO）", "emoji": "🏅" }
     }
   ]
 }
