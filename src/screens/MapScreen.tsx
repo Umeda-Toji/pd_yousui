@@ -1,8 +1,11 @@
+import { lazy, Suspense } from 'react'
 import type { Course, GeoError, LatLng, Position, Spot } from '../types'
-import { MapView } from '../components/MapView'
 import { ProgressBar } from '../components/ProgressBar'
 import { GeoStatus } from '../components/GeoStatus'
 import { formatDistance } from '../lib/distance'
+
+// 地図（MapLibre）と 3D キャラクターは大きいので、地図画面を開いたときに読み込む
+const GameMap = lazy(() => import('../components/GameMap').then((m) => ({ default: m.GameMap })))
 
 type Props = {
   course: Course
@@ -49,13 +52,15 @@ export function MapScreen(props: Props) {
         )}
       </header>
 
-      <MapView
-        course={course}
-        spots={spots}
-        clearedIds={clearedIds}
-        position={position}
-        onMapClick={props.debug ? props.onSetDebugPosition : undefined}
-      />
+      <Suspense fallback={<div className="map-wrap map-loading">地図を読みこみ中…</div>}>
+        <GameMap
+          course={course}
+          spots={spots}
+          clearedIds={clearedIds}
+          position={position}
+          onMapClick={props.debug ? props.onSetDebugPosition : undefined}
+        />
+      </Suspense>
 
       <footer className="map-footer">
         <p className="nearest" aria-live="polite">

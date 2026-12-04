@@ -294,7 +294,8 @@ rt {
   min-height: 200px;
 }
 
-.map {
+/* MapLibre の CSS（.maplibregl-map { position: relative }）に負けないよう、親のクラスも付けて指定する */
+.map-wrap .map {
   position: absolute;
   inset: 0;
 }
@@ -344,8 +345,12 @@ rt {
 
 /* ピン：未クリアは赤の「?」、クリア済みは緑でバッジと✓ */
 .pin-wrap {
+  width: 44px;
+  height: 44px;
   background: none;
   border: none;
+  /* 地図の上に出る HTML なので、押せることがわかるよう指のカーソルにする */
+  cursor: pointer;
 }
 
 .pin {
@@ -391,8 +396,24 @@ rt {
   text-align: center;
 }
 
-.leaflet-popup-content {
+.maplibregl-popup-content {
   font-size: 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+
+.map-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #9fe3a0;
+  font-weight: 700;
+}
+
+/* 主人公を追いかけている間は「現在地」ボタンを塗りつぶす */
+.map-locate.is-following {
+  background: var(--blue);
+  color: #fff;
 }
 
 /* ---------- ミッション（地図に重ねる） ---------- */
@@ -602,12 +623,3 @@ rt {
   border: 1px solid #ccc;
 }
 
-/* 地図の上に重ねる 3D キャラクター（地図の操作はそのまま下に通す） */
-.character-layer {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 500;
-  pointer-events: none;
-}
