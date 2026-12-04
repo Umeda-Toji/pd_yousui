@@ -7,6 +7,8 @@ import type { Course, LatLng, Position, Spot } from '../types'
 import { gameMapStyle } from '../lib/gameMapStyle'
 import { CharacterMotion } from '../lib/characterMotion'
 import type { CharacterLayer } from '../lib/character3d'
+import type { LandmarkLayer, LandmarkPlace } from '../lib/landmarks3d'
+import type { CanalLayer, CanalLine, RoadLine } from '../lib/canals3d'
 
 type Props = {
   course: Course
@@ -60,6 +62,13 @@ function circlePolygon(p: LatLng, r: number): Feature {
     pts.push([p.lng + dLng * Math.cos(a), p.lat + dLat * Math.sin(a)])
   }
   return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [pts] } }
+}
+
+/** 地図データの線（1 本または複数本）を、緯度経度の列の一覧にする */
+function lineCoords(g: { type: string; coordinates?: unknown }): [number, number][][] {
+  if (g.type === 'LineString') return [g.coordinates as [number, number][]]
+  if (g.type === 'MultiLineString') return g.coordinates as [number, number][][]
+  return []
 }
 
 setWorkerUrl(maplibreWorkerUrl)
@@ -144,23 +153,106 @@ export function GameMap({ course, spots, clearedIds, position, onMapClick }: Pro
     // 開発中だけ、ブラウザの開発者ツールから地図を操作できるようにする（本番のビルドには入らない）
     if (import.meta.env.DEV) (window as unknown as { __gameMap?: MapLibreMap }).__gameMap = map
 
-    // 主人公（three.js は大きいので後から読み込む）
+    // 主人公と、神社・学校などの建物モデル（three.js は大きいので後から読み込む）
     let layer: CharacterLayer | null = null
+    let landmarks: LandmarkLayer | null = null
     let cancelled = false
+    const whenLoaded = (fn: () => void) => {
+      if (map.isStyleLoaded()) fn()
+      else map.once('load', fn)
+    }
     import('../lib/character3d')
       .then(async ({ CharacterLayer, loadCharacterModel }) => {
         const model = await loadCharacterModel(`${import.meta.env.BASE_URL}models/explorer.glb`)
         if (cancelled) return
         layer = new CharacterLayer(model)
-        const add = () => {
+        whenLoaded(() => {
           if (cancelled || !layer) return
           map.addLayer(layer)
           setCharacterReady(true)
-        }
-        if (map.isStyleLoaded()) add()
-        else map.once('load', add)
+        })
       })
       .catch((e) => console.error('キャラクターの読み込みに失敗しました', e))
+
+    // 用水（このゲームの主役）を石垣の水路として立体で描く。道が用水をまたぐ所には石の橋
+    let canals: CanalLayer | null = null
+    let canalLib: typeof import('../lib/canals3d') | null = null
+    let canalSignature = ''
+    const updateCanals = () => {
+      if (!canals || !canalLib) return
+      const { isCanalClass, isBridgeRoadClass } = canalLib
+      const lines: CanalLine[] = []
+      for (const f of map.querySourceFeatures('osm', { sourceLayer: 'waterway' })) {
+        if (!isCanalClass(f.properties.class, f.properties.brunnel)) continue
+        for (const coords of lineCoords(f.geometry)) lines.push({ cls: f.properties.class, coords })
+      }
+      const roads: RoadLine[] = []
+      for (const f of map.querySourceFeatures('osm', { sourceLayer: 'transportation' })) {
+        if (!isBridgeRoadClass(f.properties.class, f.properties.brunnel)) continue
+        for (const coords of lineCoords(f.geometry)) roads.push({ cls: f.properties.class, coords })
+      }
+      // データもズームの段階も変わっていなければ作り直さない（作り直しは少し重い）
+      const zoomStep = Math.round(map.getZoom() * 2) / 2
+      const c = map.getCenter()
+      const sig = `${lines.length}:${roads.length}:${zoomStep}:${c.lng.toFixed(2)},${c.lat.toFixed(2)}`
+      if (sig === canalSignature) return
+      canalSignature = sig
+      canals.setData(lines, roads, c, zoomStep)
+    }
+    import('../lib/canals3d')
+      .then(async (lib) => {
+        const models = await lib.loadCanalModels(import.meta.env.BASE_URL)
+        if (cancelled) return
+        canalLib = lib
+        canals = new lib.CanalLayer(models)
+        whenLoaded(() => {
+          if (cancelled || !canals) return
+          // 地図の建物より先に描き、建物とは前後を正しく重ねる
+          map.addLayer(canals, 'building')
+          updateCanals()
+          map.on('idle', updateCanals)
+        })
+        if (import.meta.env.DEV) (window as unknown as { __canals?: CanalLayer }).__canals = canals
+      })
+      .catch((e) => console.error('用水のモデルの読み込みに失敗しました', e))
+
+    // 地図データの施設（POI）を集めて、建物モデルを立てる場所にする
+    let landmarkLib: typeof import('../lib/landmarks3d') | null = null
+    const updateLandmarks = () => {
+      if (!landmarks || !landmarkLib) return
+      const { landmarkKind, dedupePlaces } = landmarkLib
+      const seen = new Set<string>()
+      const places: LandmarkPlace[] = []
+      for (const f of map.querySourceFeatures('osm', { sourceLayer: 'poi' })) {
+        if (f.geometry.type !== 'Point') continue
+        const kind = landmarkKind(f.properties.class, f.properties.subclass)
+        if (!kind) continue
+        const [lng, lat] = f.geometry.coordinates
+        const key = `${kind}:${lng.toFixed(5)},${lat.toFixed(5)}`
+        if (seen.has(key)) continue // 隣りあうタイルに同じ施設が入っていることがある
+        seen.add(key)
+        const name = String(f.properties['name:ja'] ?? f.properties.name ?? '')
+        places.push({ key, kind, name, lng, lat })
+      }
+      landmarks.setPlaces(dedupePlaces(places))
+    }
+    import('../lib/landmarks3d')
+      .then(async (lib) => {
+        const models = await lib.loadLandmarkModels(import.meta.env.BASE_URL)
+        if (cancelled || models.size === 0) return
+        landmarkLib = lib
+        landmarks = new lib.LandmarkLayer(models)
+        whenLoaded(() => {
+          if (cancelled || !landmarks) return
+          // 主人公より先（下）に描く
+          map.addLayer(landmarks, map.getLayer('character') ? 'character' : undefined)
+          updateLandmarks()
+          // 地図を動かして新しい場所のデータが読めたら集め直す
+          map.on('idle', updateLandmarks)
+        })
+        if (import.meta.env.DEV) (window as unknown as { __landmarks?: LandmarkLayer }).__landmarks = landmarks
+      })
+      .catch((e) => console.error('建物モデルの読み込みに失敗しました', e))
 
     // 毎フレーム: 主人公を進め、追いかけモードならカメラを主人公に合わせる
     let raf = 0
