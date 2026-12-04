@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import type { Course, LatLng, Position, Spot } from '../types'
+import { CharacterLayer } from './CharacterLayer'
 
 type Props = {
   course: Course
@@ -36,6 +37,10 @@ export function MapView({ course, spots, clearedIds, position, onMapClick }: Pro
   const spotLayerRef = useRef<L.LayerGroup | null>(null)
   const meLayerRef = useRef<L.LayerGroup | null>(null)
   const clickRef = useRef(onMapClick)
+  // CharacterLayer に渡すため、地図は state にも持つ
+  const [map, setMap] = useState<L.Map | null>(null)
+  // 3D キャラクターを表示できたら青い点は出さない（読み込み前・失敗時は青い点）
+  const [characterReady, setCharacterReady] = useState(false)
 
   useEffect(() => {
     clickRef.current = onMapClick
@@ -63,7 +68,9 @@ export function MapView({ course, spots, clearedIds, position, onMapClick }: Pro
     map.on('click', handleClick)
     map.on('contextmenu', handleClick)
     mapRef.current = map
+    setMap(map)
     return () => {
+      setMap(null)
       map.remove()
       mapRef.current = null
     }
@@ -98,6 +105,7 @@ export function MapView({ course, spots, clearedIds, position, onMapClick }: Pro
         pane: 'me',
       }).addTo(layer)
     }
+    if (characterReady) return
     L.circleMarker([position.lat, position.lng], {
       radius: 9,
       color: '#fff',
@@ -107,7 +115,7 @@ export function MapView({ course, spots, clearedIds, position, onMapClick }: Pro
       interactive: false,
       pane: 'me',
     }).addTo(layer)
-  }, [position])
+  }, [position, characterReady])
 
   const recenter = () => {
     if (position) mapRef.current?.setView([position.lat, position.lng], Math.max(mapRef.current.getZoom(), 17))
@@ -116,6 +124,7 @@ export function MapView({ course, spots, clearedIds, position, onMapClick }: Pro
   return (
     <div className="map-wrap">
       <div ref={containerRef} className="map" />
+      <CharacterLayer map={map} position={position} onReady={setCharacterReady} />
       <button type="button" className="map-locate" onClick={recenter} disabled={!position} aria-label="現在地にもどる">
         <span aria-hidden="true">◎</span>
         現在地
