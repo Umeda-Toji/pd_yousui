@@ -58,19 +58,19 @@ export function MapScreen(props: Props) {
     return () => ro.disconnect()
   }, [])
 
-  let targetLabel = 'TARGET'
-  let targetText = '現在地がわかると、スポットまでの距離が出ます'
+  // 下のパネルに出す「次に行くスポット」と、その下の一言
   let targetName: string | null = null
+  let targetDistance: string | null = null
+  let targetText = '現在地がわかると、いちばん近いスポットまでの距離が出ます'
   if (allCleared) {
-    targetLabel = 'COMPLETE'
-    targetText = '🎉 すべてのスポットをクリアしたよ！'
+    targetText = 'すべてのスポットをクリアしました'
   } else if (canStartMission && nearest) {
-    targetLabel = 'MISSION'
     targetName = nearest.spot.name
-    targetText = '❗ マークが出たよ！タップしてミッションに挑戦しよう'
+    targetText = '地図のマークをタップするとミッションが始まります'
   } else if (nearest && position) {
     targetName = nearest.spot.name
-    targetText = `あと ${formatDistance(nearest.distanceM)}`
+    targetDistance = formatDistance(nearest.distanceM)
+    targetText = 'いちばん近い、まだクリアしていないスポット'
   }
 
   return (
@@ -99,23 +99,21 @@ export function MapScreen(props: Props) {
           onRetry={props.onRetryGeo}
         />
         {props.debug && !props.usingDebugPosition && (
-          <div className="banner banner-debug">🛠 デバッグ：地図をタップ／長押しすると現在地を動かせます</div>
+          <div className="banner banner-debug">デバッグ：地図をタップ／長押しすると現在地を動かせます</div>
         )}
       </div>
 
       <div ref={bottomRef} className="hud hud-bottom">
         <div className={`hud-panel hud-target${canStartMission ? ' is-alert' : ''}`} aria-live="polite">
-          <span className="hud-radar" aria-hidden="true" />
           <div className="hud-target-body">
-            <span className="hud-label">{targetLabel}</span>
             {targetName && <strong className="hud-target-name">{targetName}</strong>}
             <span className="hud-target-text">{targetText}</span>
           </div>
+          {targetDistance && <span className="hud-target-distance">{targetDistance}</span>}
         </div>
         <div className="hud-actions">
           <button type="button" className="btn hud-icon-btn" onClick={props.onOpenList} aria-label="スポット一覧">
-            <span aria-hidden="true">☰</span>
-            <small>一覧</small>
+            一覧
           </button>
           {allCleared ? (
             <button type="button" className="btn btn-primary hud-main-btn" onClick={props.onOpenComplete}>
@@ -132,8 +130,7 @@ export function MapScreen(props: Props) {
             </button>
           )}
           <button type="button" className="btn hud-icon-btn" onClick={props.onHome} aria-label="ホーム">
-            <span aria-hidden="true">⌂</span>
-            <small>ホーム</small>
+            ホーム
           </button>
         </div>
       </div>
