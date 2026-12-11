@@ -19,6 +19,8 @@ type Props = {
   usingDebugPosition: boolean
   nearest: { spot: Spot; distanceM: number } | null
   canStartMission: boolean
+  /** 近くにいるスポット（地図にタップできるマークを出す） */
+  nearbySpotId: string | null
   onStartMission: () => void
   onSetDebugPosition: (p: LatLng) => void
   onClearDebugPosition: () => void
@@ -34,6 +36,7 @@ export function MapScreen(props: Props) {
 
   let nearestText = '現在地がわかると、スポットまでの距離が出ます'
   if (allCleared) nearestText = '🎉 すべてのスポットをクリアしたよ！'
+  else if (canStartMission) nearestText = '❗ 近くにマークが出たよ！タップしてミッションに挑戦しよう'
   else if (nearest && position) nearestText = `いちばん近いスポットまで ${formatDistance(nearest.distanceM)}`
 
   return (
@@ -59,6 +62,8 @@ export function MapScreen(props: Props) {
           clearedIds={clearedIds}
           position={position}
           onMapClick={props.debug ? props.onSetDebugPosition : undefined}
+          nearbySpotId={props.nearbySpotId}
+          onSpotTap={props.onStartMission}
         />
       </Suspense>
 

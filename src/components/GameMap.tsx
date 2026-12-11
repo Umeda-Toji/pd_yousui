@@ -17,6 +17,10 @@ type Props = {
   position: Position | null
   /** デバッグモードのときだけ渡す。地図クリック／長押しで疑似現在地を設定 */
   onMapClick?: (p: LatLng) => void
+  /** 近くにいて、ミッションを始められるスポット（このスポットにタップできるマークを出す） */
+  nearbySpotId?: string | null
+  /** マークをタップしたとき */
+  onSpotTap?: (spotId: string) => void
 }
 
 /** 主人公を追いかけるときのカメラ */
@@ -33,6 +37,27 @@ function pinElement(cleared: boolean, spot: Spot) {
     ? `<div class="pin pin-done" aria-label="クリア済み"><span>${spot.reward.emoji}</span><b>✓</b></div>`
     : `<div class="pin pin-todo" aria-label="未クリア"><span>?</span></div>`
   el.title = spot.name
+  return el
+}
+
+/** 近くに来たスポットに出す、タップできる大きなマーク */
+function tapMarkElement(spot: Spot, onTap: () => void) {
+  const el = document.createElement('button')
+  el.type = 'button'
+  el.className = 'tap-mark'
+  el.setAttribute('aria-label', `${spot.name}のミッションを始める`)
+  // 地図がこの要素の transform で位置を決めるので、はねる動きは内側の要素につける
+  el.innerHTML =
+    '<span class="tap-mark-body"><span class="tap-mark-ring" aria-hidden="true"></span>' +
+    '<span class="tap-mark-icon" aria-hidden="true">!</span><span class="tap-mark-label">タップ！</span></span>'
+  // 地図のクリック（デバッグモードの現在地の移動など）にならないよう、イベントを地図に伝えない
+  for (const type of ['mousedown', 'touchstart', 'pointerdown', 'dblclick']) {
+    el.addEventListener(type, (e) => e.stopPropagation())
+  }
+  el.addEventListener('click', (e) => {
+    e.stopPropagation()
+    onTap()
+  })
   return el
 }
 
@@ -76,7 +101,7 @@ setWorkerUrl(maplibreWorkerUrl)
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] }
 
 /** ゲーム用の地図。主人公を 3D で立たせ、カメラが後ろから追いかける */
-export function GameMap({ course, spots, clearedIds, position, onMapClick }: Props) {
+export function GameMap({ course, spots, clearedIds, position, onMapClick, nearbySpotId, onSpotTap }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const markersRef = useRef<Marker[]>([])
@@ -88,9 +113,11 @@ export function GameMap({ course, spots, clearedIds, position, onMapClick }: Pro
   const [characterReady, setCharacterReady] = useState(false)
   const [following, setFollowing] = useState(true)
 
+  const spotTapRef = useRef(onSpotTap)
   useEffect(() => {
     clickRef.current = onMapClick
-  }, [onMapClick])
+    spotTapRef.current = onSpotTap
+  }, [onMapClick, onSpotTap])
 
   // 地図の初期化
   useEffect(() => {
@@ -322,12 +349,18 @@ export function GameMap({ course, spots, clearedIds, position, onMapClick }: Pro
     for (const m of markersRef.current) m.remove()
     markersRef.current = spots.map((s) => {
       const cleared = clearedIds.includes(s.id)
+      // 近くに来た未クリアのスポットは、ピンの代わりにタップできるマークを出す
+      if (!cleared && s.id === nearbySpotId) {
+        return new Marker({ element: tapMarkElement(s, () => spotTapRef.current?.(s.id)), anchor: 'bottom' })
+          .setLngLat([s.lng, s.lat])
+          .addTo(map)
+      }
       return new Marker({ element: pinElement(cleared, s), anchor: 'bottom' })
         .setLngLat([s.lng, s.lat])
         .setPopup(new Popup({ offset: 40, closeButton: true }).setDOMContent(popupContent(s, cleared)))
         .addTo(map)
     })
-  }, [spots, clearedIds])
+  }, [spots, clearedIds, nearbySpotId])
 
   const recenter = () => {
     const map = mapRef.current
