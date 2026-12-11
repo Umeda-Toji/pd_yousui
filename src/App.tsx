@@ -12,6 +12,8 @@ import { ClearScreen } from './screens/ClearScreen'
 import { CompleteScreen } from './screens/CompleteScreen'
 import { SpotListScreen } from './screens/SpotListScreen'
 import { DebugScreen } from './screens/DebugScreen'
+import { WaterWipe } from './components/WaterWipe'
+import { useWaterWipe } from './hooks/useWaterWipe'
 
 const params = new URLSearchParams(window.location.search)
 /** ?debug=1 のときだけ、地図クリックで疑似現在地を設定できる */
@@ -19,10 +21,21 @@ const DEBUG = params.get('debug') === '1'
 /** ?radius=50 のように判定距離（m）を一時的に上書きできる（検証用） */
 const RADIUS_OVERRIDE = Number(params.get('radius')) > 0 ? Number(params.get('radius')) : null
 
+/** 画面の切り替えは、用水の水が画面を流れる演出（WaterWipe）をはさんで行う */
 export default function App() {
+  const [screen, setScreenNow] = useState<Screen>('home')
+  const { phase, go } = useWaterWipe(setScreenNow)
+  return (
+    <>
+      <Screens screen={screen} setScreen={go} />
+      <WaterWipe phase={phase} />
+    </>
+  )
+}
+
+function Screens({ screen, setScreen }: { screen: Screen; setScreen: (next: Screen) => void }) {
   const [data, setData] = useState<SpotsData | null>(null)
   const [loadError, setLoadError] = useState(false)
-  const [screen, setScreen] = useState<Screen>('home')
   const [started, setStarted] = useState(false)
   const [activeSpotId, setActiveSpotId] = useState<string | null>(null)
   const [debugPosition, setDebugPosition] = useState<Position | null>(null)

@@ -1,10 +1,21 @@
 /*
- * 見た目のテーマ:「金箔と漆喰の未来都市・金沢」。
- * 明るい石の色の地に、白い板（パネル）と墨色のふち。用水の翡翠色・金箔の金・加賀友禅の臙脂を差し色にする。
+ * 見た目のテーマ:「用水の町を探検する絵巻・金沢」。
+ * 明るい石の色の地に、白い板（パネル）と墨色のふち。色は金沢の町並みから選ぶ。
+ *   - 用水の翡翠色、金箔の金、加賀友禅の臙脂、土塀の黄土色、瓦の墨色、茶屋街の格子の弁柄色
  *   - 外の日なたで見ても読めるよう、明るい地と濃い文字で、はっきりした明るさの差をつける
- *   - 翡翠色は「用水と、クリアした所」、臙脂は「ミッション（今やること）」、金は「ごほうび」だけに使う
- *   - 動きは、地図のマークの波紋とゲージに水が入るときだけ
+ *   - 翡翠色は「用水と、クリアした所」、臙脂は「ミッション（今やること）」、金は「ごほうび」に使う
+ *   - 見出し・ボタン・数字は太いゲームの書体（Dela Gothic One）、文章は読みやすい UD 書体
+ *   - 動きは「画面の切り替え」「ミッション発生」「正解・クリア」の一瞬と、ホームの絵だけ。
+ *     歩きながら画面を見続けさせないよう、地図の画面ではほとんど動かさない
  */
+
+/* 見出し用の書体。アプリで使う文字だけに減らしたもの（assets-src/fonts/subset.mjs で作る。SIL OFL） */
+@font-face {
+  font-family: 'Dela Gothic One';
+  src: url('./assets/fonts/DelaGothicOne-subset.woff2') format('woff2');
+  font-display: swap;
+}
+
 :root {
   --ink: #22282b;
   --muted: #586260;
@@ -20,6 +31,14 @@
   --gold-text: #8a6413;
   --warn: #a35a00;
   --blue: #2a6fdb;
+  --kawara: #3d4652; /* 瓦 */
+  --dobei: #d5b07a; /* 土塀 */
+  --bengara: #8a4632; /* 茶屋街の格子 */
+  --display: 'Dela Gothic One', 'BIZ UDPGothic', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  /* 青海波（せいがいは: 波の文様）。画面の地にうっすら敷く */
+  --seigaiha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cg stroke='%230e9e8e' stroke-opacity='.16' stroke-width='1.2' fill='%23e4e8e2'%3E%3Cpath d='M-20 10a20 20 0 0 1 40 0M-14 10a14 14 0 0 1 28 0M-8 10a8 8 0 0 1 16 0M20 10a20 20 0 0 1 40 0M26 10a14 14 0 0 1 28 0M32 10a8 8 0 0 1 16 0'/%3E%3Cpath d='M0 20a20 20 0 0 1 40 0'/%3E%3Cpath d='M6 20a14 14 0 0 1 28 0M12 20a8 8 0 0 1 16 0' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+  /* 水の上に重ねる、すけた白の青海波 */
+  --seigaiha-water: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'%3E%3Cg stroke='%23ffffff' stroke-opacity='.28' stroke-width='1.2' fill='none'%3E%3Cpath d='M-20 10a20 20 0 0 1 40 0M-14 10a14 14 0 0 1 28 0M-8 10a8 8 0 0 1 16 0M20 10a20 20 0 0 1 40 0M26 10a14 14 0 0 1 28 0M32 10a8 8 0 0 1 16 0'/%3E%3Cpath d='M0 20a20 20 0 0 1 40 0'/%3E%3Cpath d='M6 20a14 14 0 0 1 28 0M12 20a8 8 0 0 1 16 0' fill='none'/%3E%3C/g%3E%3C/svg%3E");
   --r-plate: 14px;
   --r-btn: 12px;
   --lift: 0 3px 0 rgb(34 40 43 / 0.22);
@@ -48,6 +67,7 @@ body,
 
 body {
   min-width: 320px;
+  background: var(--seigaiha) var(--stone);
 }
 
 h1,
@@ -57,7 +77,28 @@ h2 {
 }
 
 h2 {
+  font-family: var(--display);
+  font-weight: 400;
   font-size: 1.2rem;
+  letter-spacing: 0.02em;
+}
+
+/* ゲームの書体を使う所（Dela Gothic One は太さが 1 つだけなので、太字の指定はしない） */
+.btn,
+.eyebrow,
+.clear-title,
+.progress-text strong,
+.progress-total,
+.hud-target-name,
+.hud-target-distance,
+.choice-mark,
+.tap-mark-icon,
+.tap-mark-label,
+.result,
+.reward-label {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: 0.03em;
 }
 
 rt {
@@ -222,36 +263,165 @@ rt {
   font-size: 0.95rem;
 }
 
-/* ---------- ホーム ---------- */
+/* ---------- ホーム（用水の町の絵と、その上に重ねた紙） ---------- */
+.home {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.scene {
+  position: relative;
+  height: clamp(330px, 58vh, 540px);
+  overflow: hidden;
+  /* 絵の下の端は紙に隠れるので、色を合わせておく */
+  background: #a3a59c;
+}
+
+.scene-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #a6d6d8 0%, #d3eadf 48%, #f5e9cb 100%);
+}
+
+/* 層: 左右と下に少しはみ出させ、ずらしても端が見えないようにする。
+   --d が奥行き（0 が遠い、1 が近い）。近い層ほど大きくずらす */
+.scene-layer {
+  position: absolute;
+  inset: 0 -30px -24px;
+  transform: translate3d(
+    calc(var(--mx, 0) * var(--d) * -20px),
+    calc(var(--my, 0) * var(--d) * -10px + var(--sy, 0px) * (1 - var(--d)) * 0.45),
+    0
+  );
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+.scene-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ページを開いたとき、奥の層から順に下からせり上がる（1 回だけ） */
+.scene-in-1 .scene-svg,
+.scene-in-2 .scene-svg,
+.scene-in-3 .scene-svg,
+.scene-in-4 .scene-svg,
+.scene-in-5 .scene-svg,
+.scene-front .scene-svg {
+  animation: scene-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.scene-in-2 .scene-svg {
+  animation-delay: 0.08s;
+}
+.scene-in-3 .scene-svg {
+  animation-delay: 0.16s;
+}
+.scene-in-4 .scene-svg {
+  animation-delay: 0.24s;
+}
+.scene-in-5 .scene-svg {
+  animation-delay: 0.32s;
+}
+.scene-front .scene-svg {
+  animation-delay: 0.4s;
+}
+
+/* 用水の水面のきらめき */
+.scene-ripples {
+  animation: ripple 2.6s ease-in-out infinite alternate;
+}
+
+/* 手前の柳がゆれる */
+.scene-willow {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: willow 4.5s ease-in-out infinite alternate;
+}
+
+/* 舞い落ちる金箔 */
+.scene-flakes span {
+  position: absolute;
+  top: -12px;
+  background: linear-gradient(135deg, #f8e19a, var(--gold) 60%, #a77a1c);
+  opacity: 0;
+  animation: flake 10s linear infinite;
+}
+
+.scene-content {
+  position: absolute;
+  top: calc(26px + var(--sat));
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  pointer-events: none;
+}
+
 .home .title {
-  margin: 28px 0 0;
-  font-size: 2.6rem;
-  font-weight: 800;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-weight: 400;
+  animation: title-in 0.7s 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.title-sub {
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: var(--kawara);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  letter-spacing: 0.35em;
+}
+
+/* 「用水探検隊」: 金箔のような金の文字に、墨のふちどり */
+.title-main {
+  font-family: var(--display);
+  font-size: clamp(2.7rem, 13vw, 4.2rem);
+  line-height: 1.1;
   letter-spacing: 0.04em;
-  line-height: 1.15;
-}
-
-/* 「デジタル」は小さく上に置き、「用水探検隊」を大きく見せる */
-.home .title span {
-  display: block;
-  font-size: 1.05rem;
-  letter-spacing: 0.3em;
-  color: var(--jade-deep);
-}
-
-/* タイトルの下に、石垣にはさまれた用水を 1 本引く */
-.home .title::after {
-  content: '';
-  display: block;
-  height: 14px;
-  margin-top: 12px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, var(--ink) 0 3px, var(--jade) 3px calc(100% - 3px), var(--ink) calc(100% - 3px));
+  background: linear-gradient(180deg, #fff3c4 0%, #f2cf6b 38%, #c99a2e 62%, #8f6516 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 2px #3a2a0e;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 4px 0 rgb(34 40 43 / 0.35));
 }
 
 .course-name {
   margin: 0;
-  color: var(--muted);
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+/* 絵の下に重なる紙。上の端だけ丸くし、墨の線で区切る */
+.home-sheet {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 560px;
+  margin: -26px auto 0;
+  padding: 22px 16px calc(24px + var(--sab));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--plate);
+  border-top: 4px solid var(--ink);
+  border-radius: 24px 24px 0 0;
 }
 
 .lead {
@@ -287,6 +457,15 @@ rt {
   width: 28px;
   height: 28px;
   accent-color: var(--jade);
+}
+
+/* はじめるボタンは大きく、金のふち */
+.btn-start {
+  min-height: 66px;
+  font-size: 1.35rem;
+  box-shadow:
+    inset 0 0 0 3px rgb(246 215 123 / 0.55),
+    0 4px 0 var(--enji-deep);
 }
 
 .home-footer {
@@ -657,6 +836,7 @@ rt {
 }
 
 .mission {
+  position: relative;
   width: 100%;
   max-width: 480px;
   display: flex;
@@ -664,12 +844,28 @@ rt {
   gap: 12px;
   text-align: center;
   border-top: 10px solid var(--enji);
+  /* 巻物が上から開くように出す */
+  animation: unroll 0.45s 0.15s cubic-bezier(0.3, 0.8, 0.3, 1) both;
+}
+
+/* 「ミッション発生！」の判子 */
+.mission-stamp {
+  align-self: center;
+  margin: 0;
+  padding: 2px 16px;
+  border: 3px solid var(--enji);
+  border-radius: 10px;
+  background: #fff1f4;
+  color: var(--enji);
+  font-family: var(--display);
+  font-size: 1.5rem;
+  transform: rotate(-5deg);
+  animation: stamp 0.45s 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
 .eyebrow {
   margin: 0;
   color: var(--enji);
-  font-weight: 800;
 }
 
 .mission-text {
@@ -735,9 +931,48 @@ rt {
 
 .clear-title {
   margin: 0;
-  font-size: 2.2rem;
-  font-weight: 800;
+  font-size: 2.3rem;
   color: var(--gold-text);
+  animation: pop 0.45s ease-out both;
+}
+
+.reward-wrap {
+  position: relative;
+  align-self: center;
+}
+
+/* 「クリア」の朱色の判子（バッジの右下に押される） */
+.hanko {
+  position: absolute;
+  right: -22px;
+  bottom: -6px;
+  width: 78px;
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid var(--enji);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+  color: var(--enji);
+  font-family: var(--display);
+  font-size: 1.1rem;
+  transform: rotate(-14deg);
+  animation: stamp 0.45s 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.result-wrap {
+  position: relative;
+  text-align: center;
+}
+
+.result-ok {
+  animation: pop 0.45s ease-out both;
+}
+
+/* まちがえた選択肢は、横にゆれる */
+.choice-wrong {
+  animation: shake 0.35s ease-in-out;
 }
 
 /* 金箔の丸い台にバッジをのせる */
@@ -850,7 +1085,248 @@ rt {
   color: var(--ink);
 }
 
+/* ---------- 金箔が散る演出 ---------- */
+.gold-burst {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.gold-burst span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: linear-gradient(135deg, #f8e19a, var(--gold) 60%, #a77a1c);
+  opacity: 0;
+  animation: burst 0.95s 0.35s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+/* ---------- スポットはっけんのお知らせ（地図の上。3 秒で消える） ---------- */
+.discover-toast {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px;
+  background: var(--plate);
+  border: 2px solid var(--line);
+  border-left: 8px solid var(--enji);
+  border-radius: 12px;
+  box-shadow: var(--lift);
+  pointer-events: none;
+  animation: toast 3s ease-out forwards;
+}
+
+.discover-toast strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.2rem;
+  color: var(--enji);
+}
+
+.discover-toast span {
+  font-size: 0.95rem;
+}
+
+/* ---------- 画面の切り替え（用水の水が画面を流れる） ---------- */
+.wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  overflow: hidden;
+  /* 切り替えの途中で、ボタンを二度押ししないようにする */
+  pointer-events: auto;
+}
+
+.wipe-water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 130vh;
+  background:
+    var(--seigaiha-water),
+    linear-gradient(180deg, #48c7b3, var(--jade) 45%, var(--jade-deep));
+}
+
+/* 水の上と下の端を波の形にする */
+.wipe-water::before,
+.wipe-water::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background-repeat: repeat-x;
+  background-size: 80px 22px;
+}
+
+.wipe-water::before {
+  top: -21px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='22'%3E%3Cpath d='M0 12 C20 0 20 0 40 12 S60 24 80 12 V22 H0 Z' fill='%2348c7b3'/%3E%3C/svg%3E");
+}
+
+.wipe-water::after {
+  bottom: -21px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='22'%3E%3Cpath d='M0 10 C20 22 20 22 40 10 S60 -2 80 10 V0 H0 Z' fill='%23075a51'/%3E%3C/svg%3E");
+}
+
+.wipe-in .wipe-water {
+  animation: wipe-in 0.34s cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.wipe-out .wipe-water {
+  animation: wipe-out 0.46s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
 /* ---------- 動き ---------- */
+@keyframes scene-rise {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes title-in {
+  from {
+    transform: translateY(-14px) scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes ripple {
+  from {
+    transform: translateX(-6px);
+    opacity: 0.55;
+  }
+  to {
+    transform: translateX(6px);
+    opacity: 0.9;
+  }
+}
+
+@keyframes willow {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes flake {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(28px, 62vh) rotate(600deg);
+    opacity: 0;
+  }
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(0 0 100% 0 round 14px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 14px);
+  }
+}
+
+@keyframes stamp {
+  0% {
+    transform: rotate(-5deg) scale(2.4);
+    opacity: 0;
+  }
+  70% {
+    transform: rotate(-5deg) scale(0.92);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-5deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes burst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--r));
+    opacity: 0;
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes toast {
+  0% {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  10%,
+  85% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes wipe-in {
+  from {
+    transform: translateY(110vh);
+  }
+  to {
+    transform: translateY(-15vh);
+  }
+}
+
+@keyframes wipe-out {
+  from {
+    transform: translateY(-15vh);
+  }
+  to {
+    transform: translateY(-150vh);
+  }
+}
+
 @keyframes pop {
   0% {
     transform: scale(0.4);
@@ -880,8 +1356,28 @@ rt {
 @media (prefers-reduced-motion: reduce) {
   .reward,
   .tap-mark-ring,
-  .progress-cell {
-    animation: none;
+  .progress-cell,
+  .scene-layer,
+  .scene-svg,
+  .scene-ripples,
+  .scene-willow,
+  .home .title,
+  .mission,
+  .mission-stamp,
+  .hanko,
+  .clear-title,
+  .result-ok,
+  .choice-wrong {
+    animation: none !important;
     transition: none;
+  }
+
+  .scene-flakes,
+  .gold-burst {
+    display: none;
+  }
+
+  .discover-toast {
+    animation: none;
   }
 }

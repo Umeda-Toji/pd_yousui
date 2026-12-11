@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview --host",
     "android:sync": "npm run build && cap sync android",
-    "android:open": "cap open android"
+    "android:open": "cap open android",
+    "fonts": "node assets-src/fonts/subset.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.3",
@@ -31,6 +32,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
+    "subset-font": "^2.10.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.71.1",
     "vite": "^8.3.4"
