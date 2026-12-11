@@ -13,7 +13,7 @@ export function MissionScreen({ spot, onOk, onLater }: Props) {
         <p className="mission-text">
           <RubyText text={spot.mission} />
         </p>
-        <p className="note">🚶 まず立ち止まってから進めよう</p>
+        <p className="note">まず立ち止まってから進めよう</p>
         <button type="button" className="btn btn-primary" onClick={onOk}>
           OK
         </button>

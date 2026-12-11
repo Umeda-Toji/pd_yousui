@@ -1,8 +1,8 @@
-// 金沢の用水を、地図の上に石垣の水路として立体で描く「カスタムレイヤー」。
+// 金沢の用水を、地図の上に白い壁の水路として立体で描く「カスタムレイヤー」。
 // Blender で作った部品（public/models/canal/、作り方は assets-src/canal/）を使う。
-//   - canal_segment.glb : 用水 1 区間ぶんの形（石垣・笠石・水面・川底）。
+//   - canal_segment.glb : 用水 1 区間ぶんの形（白いパネルの壁・金のふち・水面・川底）。
 //                         地図データの用水の線に沿って、この形を曲げながらつないで 1 本の水路にする
-//   - canal_bridge.glb  : 道が用水をまたぐ所に置く石の橋
+//   - canal_bridge.glb  : 道が用水をまたぐ所に置く白い橋
 // 水面の模様は流れる向き（OpenStreetMap の線の向き＝下流の向き）に動かす。
 import {
   BufferAttribute,
@@ -35,7 +35,7 @@ const WIDTH_M: Record<string, number> = { canal: 10, stream: 8, ditch: 6.5, drai
 const MAX_BOOST = 3
 /** 水が流れる速さ（m/秒）。模様を動かす速さ */
 const FLOW_MPS = 1.6
-/** 石垣の模様の細かさ（用水の幅 1 つぶんに何回くり返すか） */
+/** 壁のパネル模様の細かさ（用水の幅 1 つぶんに何回くり返すか） */
 const STONE_REPEAT = 2.5
 /** 道の種類ごとの橋の幅（m） */
 const BRIDGE_WIDTH_M: Record<string, number> = {
@@ -139,7 +139,7 @@ export class CanalLayer implements CustomLayerInterface {
 
   constructor(models: CanalModels) {
     this.models = models
-    // やわらかい光。上からの光で石垣の上面を明るく、横の面は少し暗くして立体に見せる
+    // やわらかい光。上からの光で壁の上面を明るく、横の面は少し暗くして立体に見せる
     this.scene.add(new HemisphereLight(0xffffff, 0x9cc79a, 2.2))
     const sun = new DirectionalLight(0xffffff, 1.6)
     sun.position.set(-0.6, 1, 0.4)
@@ -271,7 +271,7 @@ export class CanalLayer implements CustomLayerInterface {
       g.setIndex(a.pos.length / 3 > 65535 ? new BufferAttribute(new Uint32Array(a.idx), 1) : new BufferAttribute(new Uint16Array(a.idx), 1))
       const mesh = new Mesh(g, part.material)
       mesh.frustumCulled = false
-      // 水面は石垣・川底のあとに描く（半透明なので）
+      // 水面は壁・川底のあとに描く（半透明なので）
       mesh.renderOrder = part.name === 'Water' ? 1 : 0
       this.scene.add(mesh)
       this.built.push(mesh)

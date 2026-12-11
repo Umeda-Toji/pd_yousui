@@ -1,17 +1,19 @@
-/** 進捗ゲージ。区切りの入った光るゲージで、クリアしたスポットの数を表す */
+/**
+ * 進捗ゲージ。用水を水門で区切った形で、スポット 1 つが 1 区画。
+ * クリアした数だけ、左から区画に水が入る（数字でも「◯ / ◯」と出すので、色だけに頼らない）
+ */
 export function ProgressBar({ cleared, total }: { cleared: number; total: number }) {
-  const pct = total === 0 ? 0 : Math.round((cleared / total) * 100)
   return (
-    <div className="progress" role="status" aria-label={`${cleared} / ${total} スポット クリア`}>
+    <div className="progress" role="status" aria-label={`${total} スポット中 ${cleared} クリア`}>
       <div className="progress-text">
-        <span className="hud-label">SPOT</span>
-        <span>
-          <strong>{cleared}</strong> / {total} スポット クリア
-        </span>
-        <span className="progress-pct">{pct}%</span>
+        <strong>{cleared}</strong>
+        <span className="progress-total">/ {total}</span>
+        <span className="progress-unit">スポット クリア</span>
       </div>
-      <div className="progress-track" style={{ ['--segments' as string]: Math.max(total, 1) }}>
-        <div className="progress-fill" style={{ width: `${pct}%` }} />
+      <div className="progress-track" aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} className={`progress-cell${i < cleared ? ' is-full' : ''}`} />
+        ))}
       </div>
     </div>
   )

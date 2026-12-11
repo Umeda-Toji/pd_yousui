@@ -1,7 +1,23 @@
 // 神社・お寺・学校などの 3D モデル（public/models/landmarks/*.glb）を、
 // 地図データ（OpenStreetMap の POI）でその施設がある場所に立てる「カスタムレイヤー」。
 // 主人公と同じく three.js で描き、地図と同じカメラを使うので、地図を傾けても地面に立って見える。
-import { Camera, Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Scene, Texture, Vector3, WebGLRenderer, type Object3D } from 'three'
+// モデルは assets-src/landmarks/build_landmarks.py（Blender）で、色だけの材質で組み立てている。
+import {
+  Camera,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  MeshLambertMaterial,
+  MeshStandardMaterial,
+  Scene,
+  Texture,
+  Vector3,
+  WebGLRenderer,
+  type Object3D,
+} from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MercatorCoordinate, type CustomLayerInterface, type CustomRenderMethodInput, type Map as MapLibreMap } from 'maplibre-gl'
 
@@ -70,12 +86,19 @@ export async function loadLandmarkModels(baseUrl: string): Promise<Map<LandmarkK
       try {
         const gltf = await loader.loadAsync(`${baseUrl}models/landmarks/${kind}.glb`)
         gltf.scene.traverse((o) => {
-          // テクスチャに陰影が描き込まれているので、光の計算をしない（明るいアニメ調、スマホでも軽い）
-          if (o instanceof Mesh && o.material instanceof MeshStandardMaterial) {
-            const old = o.material
-            o.material = new MeshBasicMaterial({ map: old.map })
+          if (!(o instanceof Mesh)) return
+          const mats = Array.isArray(o.material) ? o.material : [o.material]
+          const next = mats.map((old) => {
+            if (!(old instanceof MeshStandardMaterial)) return old
+            // 「Light」で始まる材質（灯り）は光の計算をせず、そのままの明るい色で描く（自分で光って見える）。
+            // ほかは光の当たり方だけ計算する軽い材質にし、面ごとに陰影をつけて角ばった構造物に見せる
+            const m = old.name.startsWith('Light')
+              ? new MeshBasicMaterial({ color: old.color })
+              : new MeshLambertMaterial({ color: old.color, flatShading: true })
             old.dispose()
-          }
+            return m
+          })
+          o.material = Array.isArray(o.material) ? next : next[0]
         })
         models.set(kind, gltf.scene)
       } catch (e) {
@@ -102,6 +125,11 @@ export class LandmarkLayer implements CustomLayerInterface {
 
   constructor(models: Map<LandmarkKind, Object3D>) {
     this.models = models
+    // 用水と同じ向きの光（上と斜め上から）。白い壁の面ごとに明るさが変わり、立体に見える
+    this.scene.add(new HemisphereLight(0xffffff, 0xa7b3a5, 2.0))
+    const sun = new DirectionalLight(0xffffff, 1.8)
+    sun.position.set(-0.6, 1, 0.4)
+    this.scene.add(sun)
   }
 
   /** 立てる場所の一覧を差し替える */

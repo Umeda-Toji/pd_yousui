@@ -13,8 +13,7 @@ export function HomeScreen({ courseName, onStart, onReset, onOpenDebug }: Props)
   return (
     <main className="screen home">
       <h1 className="title">
-        <span aria-hidden="true">💧</span>
-        デジタル用水探検隊
+        <span>デジタル</span>用水探検隊
       </h1>
       {courseName && <p className="course-name">{courseName}</p>}
       <p className="lead">
@@ -26,7 +25,7 @@ export function HomeScreen({ courseName, onStart, onReset, onOpenDebug }: Props)
       </p>
 
       <section className="safety" aria-labelledby="safety-title">
-        <h2 id="safety-title">⚠️ 安全のおねがい</h2>
+        <h2 id="safety-title">安全のおねがい</h2>
         <ul>
           <li>歩きながらスマホを見ない。止まってから見よう</li>
           <li>車・自転車・まわりの人に気をつけよう</li>

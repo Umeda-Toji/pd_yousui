@@ -163,15 +163,15 @@ export function GameMap({ course, spots, clearedIds, position, onMapClick, nearb
         type: 'fill',
         source: 'me',
         filter: ['==', ['geometry-type'], 'Polygon'],
-        paint: { 'fill-color': '#22d3ee', 'fill-opacity': 0.14, 'fill-outline-color': '#67e8f9' },
+        paint: { 'fill-color': '#2a6fdb', 'fill-opacity': 0.12, 'fill-outline-color': '#2a6fdb' },
       })
       map.addLayer({
         id: 'me-dot',
         type: 'circle',
         source: 'me',
         filter: ['==', ['geometry-type'], 'Point'],
-        // 現在地の点（要件どおり青。SF の画面でも目立つよう明るい青に白いふち）
-        paint: { 'circle-radius': 9, 'circle-color': '#3b9dff', 'circle-stroke-color': '#e0f7ff', 'circle-stroke-width': 3 },
+        // 現在地の点（要件どおり青に白いふち）
+        paint: { 'circle-radius': 9, 'circle-color': '#2a6fdb', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 },
       })
       // クレジットは最初は「i」マークだけにたたむ（押すと開く）
       map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')

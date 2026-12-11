@@ -12,7 +12,7 @@ export function ClearScreen({ spot, allCleared, onBackToMap, onComplete }: Props
       <p className="reward-label">「{spot.reward.label}」をゲット！</p>
       {allCleared ? (
         <button type="button" className="btn btn-primary" onClick={onComplete}>
-          🎉 コンプリート！
+          コンプリート！
         </button>
       ) : (
         <button type="button" className="btn btn-primary" onClick={onBackToMap}>

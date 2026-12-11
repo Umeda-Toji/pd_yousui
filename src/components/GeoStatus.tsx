@@ -25,7 +25,7 @@ export function GeoStatus({ error, gpsPosition, usingDebugPosition, onClearDebug
   if (usingDebugPosition) {
     return (
       <div className="banner banner-debug">
-        🛠 デバッグ：疑似現在地を使っています
+        デバッグ：疑似現在地を使っています
         <button type="button" className="btn-small" onClick={onClearDebugPosition}>
           GPSにもどす
         </button>

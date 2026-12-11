@@ -1,15 +1,14 @@
-# 金沢の用水（石垣の水路）を地図の上に立体で表すための部品を、Blender で作って GLB に書き出すスクリプト。
+# 金沢の用水を地図の上に立体で表すための部品を、Blender で作って GLB に書き出すスクリプト。
+# 見た目は「金箔と漆喰の未来都市」: 白いパネルの壁に金のふち、翡翠色の水。
 #
 #   blender -b --python build_canal.py -- <出力フォルダ>
 #
 # 作るもの（どれも「用水の幅 = 1」の大きさで作る。ゲーム側で m に拡大する）
-#   canal_segment.glb : 用水の 1 区間（長さ 1）。石垣の壁・笠石（壁の上の石）・水面・川底。
+#   canal_segment.glb : 用水の 1 区間（長さ 1）。白いパネルの壁・金のふち・水面・川底。
 #                       ゲーム（src/lib/canals3d.ts）が、地図の用水の線に沿ってこの形を曲げながら並べる
-#   canal_bridge.glb  : 用水にかかる石の橋（ゆるいアーチと低い欄干、四隅の親柱）
+#   canal_bridge.glb  : 用水にかかる橋（ゆるいアーチの白い床、金の欄干と四隅の親柱）
 #
-# 模様（石垣・御影石）は Blender のノードで作り、画像に焼き付けて（ベイクして）使う。
-# 画像は上下左右でつながる（タイル状に並べても継ぎ目が出ない）ように、4 次元のノイズで作る。
-# 水面の模様はスクリプトで描く（流れる向き＝縦方向に、つながるように）。
+# 模様はすべてスクリプト（numpy）で描き、上下左右でつながるようにしている。
 import math
 import os
 import sys
@@ -26,16 +25,13 @@ os.makedirs(TEX_DIR, exist_ok=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-scene.render.engine = "CYCLES"
-scene.cycles.samples = 1
-scene.cycles.device = "CPU"
 
 # ---- 寸法（用水の幅 = 1）-----------------------------------------------------
 HALF = 0.5  # 外側の半分の幅
 INNER = 0.38  # 水路の内側の半分の幅（壁の厚さ 0.12）
-WALL_TOP = 0.15  # 石垣の高さ（地面から）
-CAP_TOP = 0.185  # 笠石の上面
-CAP_OVER = 0.02  # 笠石が壁からはみ出す長さ
+WALL_TOP = 0.15  # 壁の高さ（地面から）
+CAP_TOP = 0.185  # 金のふちの上面
+CAP_OVER = 0.02  # ふちが壁からはみ出す長さ
 WATER_Y = 0.075  # 水面の高さ
 BED_Y = 0.01  # 川底
 
@@ -45,45 +41,9 @@ def G(x, y, z):
     return (x, -z, y)
 
 
-# ---- 模様を作って画像に焼く -------------------------------------------------
-def torus_coords(nt, radius):
-    """UV（0〜1）を 4 次元の円筒に巻きつけた座標。これでノイズを作ると上下左右がつながる"""
-    tc = nt.nodes.new("ShaderNodeTexCoord")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    nt.links.new(tc.outputs["UV"], sep.inputs[0])
-    outs = []
-    for axis in ("X", "Y"):
-        ang = nt.nodes.new("ShaderNodeMath")
-        ang.operation = "MULTIPLY"
-        ang.inputs[1].default_value = 2 * math.pi
-        nt.links.new(sep.outputs[axis], ang.inputs[0])
-        for op in ("COSINE", "SINE"):
-            m = nt.nodes.new("ShaderNodeMath")
-            m.operation = op
-            nt.links.new(ang.outputs[0], m.inputs[0])
-            r = nt.nodes.new("ShaderNodeMath")
-            r.operation = "MULTIPLY"
-            r.inputs[1].default_value = radius
-            nt.links.new(m.outputs[0], r.inputs[0])
-            outs.append(r.outputs[0])
-    vec = nt.nodes.new("ShaderNodeCombineXYZ")
-    nt.links.new(outs[0], vec.inputs["X"])
-    nt.links.new(outs[1], vec.inputs["Y"])
-    nt.links.new(outs[2], vec.inputs["Z"])
-    return vec.outputs[0], outs[3]  # (x, y, z) と w
-
-
-def ramp(nt, stops):
-    r = nt.nodes.new("ShaderNodeValToRGB")
-    els = r.color_ramp.elements
-    while len(els) > len(stops):
-        els.remove(els[-1])
-    while len(els) < len(stops):
-        els.new(0.5)
-    for el, (pos, col) in zip(els, stops):
-        el.position = pos
-        el.color = (*hex_rgb(col), 1.0)
-    return r
+# ---- 模様の画像をスクリプトで描く ----------------------------------------------
+# どれも上下左右でつながる（並べても継ぎ目が出ない）ように、区切りや波は 1 枚の中で整数回くり返す。
+# 画像の横（u）は壁の高さ方向、縦（v）は用水の長さ方向（ゲーム側で 1 枚を 2.5 回くり返して貼る）
 
 
 def hex_rgb(h):
@@ -92,108 +52,79 @@ def hex_rgb(h):
     return tuple(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
 
 
-def bake(name, size, build):
-    """build(nt) が返す色を、size×size の画像に焼き付けて PNG に保存する"""
-    img = bpy.data.images.new(name, size, size)
-    mat = bpy.data.materials.new("bake_" + name)
-    mat.use_nodes = True
-    nt = mat.node_tree
-    nt.nodes.clear()
-    color = build(nt)
-    emit = nt.nodes.new("ShaderNodeEmission")
-    nt.links.new(color, emit.inputs["Color"])
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    nt.links.new(emit.outputs[0], out.inputs["Surface"])
-    tex = nt.nodes.new("ShaderNodeTexImage")
-    tex.image = img
-    nt.nodes.active = tex
+def srgb(h):
+    return np.array([int(h[i : i + 2], 16) / 255 for i in (1, 3, 5)])
 
-    bpy.ops.mesh.primitive_plane_add(size=1)
-    plane = bpy.context.active_object
-    plane.data.materials.append(mat)
-    bpy.ops.object.bake(type="EMIT", margin=0)
+
+def save_png(name, col):
+    """col: (縦, 横, 3) の 0〜1 の色（画面の色）を PNG に保存する"""
+    size_v, size_u = col.shape[:2]
+    rgba = np.concatenate([np.clip(col, 0, 1), np.ones((size_v, size_u, 1))], axis=-1)
+    img = bpy.data.images.new(name, size_u, size_v)
+    # Blender の画像は下の行から並ぶので、上下を反転して入れる
+    img.pixels.foreach_set(rgba[::-1].astype(np.float32).ravel())
     path = os.path.join(TEX_DIR, name + ".png")
     img.filepath_raw = path
     img.file_format = "PNG"
     img.save()
-    bpy.data.objects.remove(plane)
-    bpy.data.materials.remove(mat)
     bpy.data.images.remove(img)
-    print("BAKED", path, flush=True)
+    print("TEXTURE", path, flush=True)
     return path
 
 
-def stone_wall(nt):
-    """石垣: 大きさのそろわない石を積んだ模様。石ごとに少し色を変え、すき間は暗く"""
-    vec, w = torus_coords(nt, 0.75)
-    cell = nt.nodes.new("ShaderNodeTexVoronoi")
-    cell.voronoi_dimensions = "4D"
-    cell.inputs["Scale"].default_value = 1.0
-    cell.inputs["Randomness"].default_value = 0.85
-    nt.links.new(vec, cell.inputs["Vector"])
-    nt.links.new(w, cell.inputs["W"])
-    edge = nt.nodes.new("ShaderNodeTexVoronoi")
-    edge.voronoi_dimensions = "4D"
-    edge.feature = "DISTANCE_TO_EDGE"
-    edge.inputs["Scale"].default_value = 1.0
-    edge.inputs["Randomness"].default_value = 0.85
-    nt.links.new(vec, edge.inputs["Vector"])
-    nt.links.new(w, edge.inputs["W"])
-    # 石ごとの色（灰色〜赤みのある茶色。金沢の戸室石のような色合い）
-    sep = nt.nodes.new("ShaderNodeSeparateColor")
-    nt.links.new(cell.outputs["Color"], sep.inputs[0])
-    tint = ramp(nt, [(0.0, "#8f8a80"), (0.35, "#a59d8f"), (0.65, "#9a8577"), (1.0, "#7f8285")])
-    nt.links.new(sep.outputs[0], tint.inputs[0])
-    # 石の表面のざらつき
-    grain = nt.nodes.new("ShaderNodeTexNoise")
-    grain.noise_dimensions = "4D"
-    grain.inputs["Scale"].default_value = 6.0
-    grain.inputs["Detail"].default_value = 6.0
-    nt.links.new(vec, grain.inputs["Vector"])
-    nt.links.new(w, grain.inputs["W"])
-    grain_r = ramp(nt, [(0.3, "#bdbdbd"), (0.7, "#ffffff")])
-    nt.links.new(grain.outputs["Fac"], grain_r.inputs[0])
-    mul = nt.nodes.new("ShaderNodeMix")
-    mul.data_type = "RGBA"
-    mul.blend_type = "MULTIPLY"
-    mul.inputs["Factor"].default_value = 1.0
-    nt.links.new(tint.outputs["Color"], mul.inputs["A"])
-    nt.links.new(grain_r.outputs["Color"], mul.inputs["B"])
-    # すき間（目地）
-    joint = ramp(nt, [(0.0, "#000000"), (0.05, "#ffffff")])
-    nt.links.new(edge.outputs["Distance"], joint.inputs[0])
-    mix = nt.nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    nt.links.new(joint.outputs["Color"], mix.inputs["Factor"])
-    mix.inputs["A"].default_value = (*hex_rgb("#4a4640"), 1)
-    nt.links.new(mul.outputs["Result"], mix.inputs["B"])
-    return mix.outputs["Result"]
+def grid(size):
+    u = (np.arange(size) + 0.5) / size
+    return np.meshgrid(u, u)  # U（横）, V（縦）
 
 
-def granite(nt):
-    """笠石・橋の御影石: 明るい灰色に細かい粒"""
-    vec, w = torus_coords(nt, 1.0)
-    n = nt.nodes.new("ShaderNodeTexNoise")
-    n.noise_dimensions = "4D"
-    n.inputs["Scale"].default_value = 12.0
-    n.inputs["Detail"].default_value = 8.0
-    nt.links.new(vec, n.inputs["Vector"])
-    nt.links.new(w, n.inputs["W"])
-    r = ramp(nt, [(0.35, "#b9b4aa"), (0.5, "#d8d3c8"), (0.65, "#e8e4da")])
-    nt.links.new(n.outputs["Fac"], r.inputs[0])
-    return r.outputs["Color"]
+def lines(t, count, width):
+    """0〜1 の t に、count 本の等間隔の線（幅 width）があるところを 1 にする"""
+    f = (t * count) % 1
+    return ((f < width) | (f > 1 - width)).astype(float)
+
+
+def panel_png(size=512):
+    """壁: 漆喰のような白いパネル。目地の線と、壁の上の方に用水の翡翠色の細い帯"""
+    U, V = grid(size)
+    rng = np.random.default_rng(7)
+    # パネルごとに、ほんの少し明るさを変える（横 2 × 縦 2 枚）
+    shade = rng.uniform(-0.03, 0.03, (2, 2))
+    base = srgb("#eef0eb") + shade[(V * 2).astype(int) % 2, (U * 2).astype(int) % 2][..., None]
+    seam = np.maximum(lines(U, 2, 0.006), lines(V, 2, 0.004))
+    col = base * (1 - seam[..., None]) + srgb("#8c9590") * seam[..., None]
+    band = ((U > 0.27) & (U < 0.29)).astype(float)
+    col = col * (1 - band[..., None]) + srgb("#13b3a1") * band[..., None]
+    return save_png("panel", col)
+
+
+def white_png(size=256):
+    """橋の床: 白いパネル。横 4 枚 × 縦 4 枚の目地"""
+    U, V = grid(size)
+    rng = np.random.default_rng(11)
+    grain = rng.normal(0, 0.012, (size, size))
+    base = srgb("#f2f3ef") + grain[..., None]
+    seam = np.maximum(lines(U, 4, 0.008), lines(V, 4, 0.008))
+    col = base * (1 - seam[..., None]) + srgb("#9aa29d") * seam[..., None]
+    return save_png("white", col)
+
+
+def gold_png(size=128):
+    """壁のふち・欄干: 金箔を思わせる金。長さ方向に細いすじ（磨いた金属の感じ）"""
+    U, V = grid(size)
+    rng = np.random.default_rng(5)
+    streak = rng.normal(0, 1, size)  # 横の位置ごとに明るさを変えると、縦のすじになる
+    streak = np.convolve(np.tile(streak, 3), np.ones(5) / 5, mode="same")[size : 2 * size]
+    t = np.clip(0.5 + 0.18 * streak[None, :] + 0 * V, 0, 1)
+    col = srgb("#a9791a") + (srgb("#e9c35a") - srgb("#a9791a")) * t[..., None]
+    return save_png("gold", col)
 
 
 def water_png(size=256):
-    """水面: 岸ぎわは明るく、まん中は深い青。流れの向き（縦）に伸びた光のすじ。縦につながる"""
-    u = (np.arange(size) + 0.5) / size
-    v = (np.arange(size) + 0.5) / size
-    U, V = np.meshgrid(u, v)  # V が流れの向き
+    """水面: 岸ぎわは明るい翡翠色、まん中は深い緑青。流れの向き（縦）に伸びた光のすじ。縦につながる"""
+    U, V = grid(size)  # V が流れの向き
     across = np.abs(U - 0.5) * 2  # 0 = まん中、1 = 岸
-    deep = np.array([0x22, 0x8f, 0xd8]) / 255
-    shore = np.array([0x6f, 0xd8, 0xff]) / 255
+    deep, shore = srgb("#0a7d71"), srgb("#45c7b3")
     base = deep + (shore - deep) * (across**2)[..., None]
-    # 光のすじ（縦方向に整数回くり返す波なので、上下がつながる）
     wave = np.zeros_like(U)
     rng = np.random.default_rng(3)
     for _ in range(7):
@@ -202,20 +133,13 @@ def water_png(size=256):
         ph = rng.uniform(0, 2 * np.pi)
         wave += np.sin(2 * np.pi * (k * V + 0.08 * np.sin(2 * np.pi * f * U + ph)) + f * U * 3)
     wave /= 7
-    hi = np.clip((wave - 0.35) / 0.25, 0, 1) * 0.55
-    col = base + (1 - base) * hi[..., None]
-    rgba = np.concatenate([col, np.ones_like(U)[..., None]], axis=-1).astype(np.float32)
-    img = bpy.data.images.new("water", size, size)
-    img.pixels.foreach_set(rgba.ravel())
-    path = os.path.join(TEX_DIR, "water.png")
-    img.filepath_raw = path
-    img.file_format = "PNG"
-    img.save()
-    return path
+    hi = np.clip((wave - 0.35) / 0.25, 0, 1) * 0.5
+    return save_png("water", base + (1 - base) * hi[..., None])
 
 
-stone_path = bake("stone", 512, stone_wall)
-granite_path = bake("granite", 256, granite)
+panel_path = panel_png()
+white_path = white_png()
+gold_path = gold_png()
 water_path = water_png()
 
 
@@ -234,12 +158,13 @@ def material(name, image_path=None, color=None):
     return mat
 
 
-M_STONE = material("Stone", stone_path)
-M_COPING = material("Coping", granite_path)
+# 材質の名前はゲーム側（src/lib/canals3d.ts）が見分けに使うので変えない
+M_STONE = material("Stone", panel_path)  # 壁（白いパネル）
+M_COPING = material("Coping", gold_path)  # 壁の上のふち（金）
 M_WATER = material("Water", water_path)
-M_BED = material("Bed", color="#3d6f7c")
-M_BRIDGE = material("BridgeStone", granite_path)
-M_RAIL = material("BridgeRail", granite_path, None)
+M_BED = material("Bed", color="#0a4a44")
+M_BRIDGE = material("BridgeStone", white_path)  # 橋の床（白）
+M_RAIL = material("BridgeRail", gold_path)  # 欄干・親柱（金）
 
 
 # ---- 形を作る道具 -----------------------------------------------------------
@@ -307,9 +232,9 @@ seg = Builder("CanalSegment", [M_STONE, M_COPING, M_WATER, M_BED])
 for s in (-1, 1):
     xo, xi = s * HALF, s * INNER
     lo, hi = min(xo, xi), max(xo, xi)
-    # 石垣（内側の面と外側の面）。内側は水面より下も見えるように川底まで
+    # 壁（内側の面と外側の面）。内側は水面より下も見えるように川底まで
     seg.box_strip(lo, hi, 0.0, WALL_TOP, 0, 1, M_STONE, faces=("xmax" if s < 0 else "xmin", "xmin" if s < 0 else "xmax"))
-    # 笠石（壁の上にのせる平たい石。少し外へはみ出す）
+    # 金のふち（壁の上にのせる。少し外へはみ出す）
     clo, chi = (lo - CAP_OVER, hi + CAP_OVER)
     seg.box_strip(clo, chi, WALL_TOP, CAP_TOP, 0, 1, M_COPING, faces=("top", "xmin", "xmax"))
 # 水面と川底

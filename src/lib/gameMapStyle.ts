@@ -1,39 +1,37 @@
-// ゲーム用の地図デザイン（MapLibre のスタイル）。テーマは「未来都市を探検する」SF の世界。
+// ゲーム用の地図デザイン（MapLibre のスタイル）。テーマは「金箔と漆喰の未来都市・金沢」。
 // 地図データは OpenStreetMap（OpenFreeMap が無料・APIキー不要で配っているベクトルタイル）を使い、
 // 建物・道・川・用水・公園などの位置や形はそのままに、見た目だけを描き直す。
-//   - 地面は夜のような濃い紺色。道はふちが光るライン
-//   - 現実の建物は、高さで色が変わる金属の構造物にし、屋上に光るパネル、足元に光る輪郭をつける
-//   - 川・用水（このゲームの主役）は、いちばん明るいシアンで光らせる
+//   - 外で日なたでも読めるよう、明るい石の色の地面にする（暗い地図は日光の下で見えにくい）
+//   - 現実の建物は、漆喰のような白い構造物にし、屋上に金箔のような金の板をのせる
+//   - 川・用水（このゲームの主役）は、地図でいちばん濃い翡翠色にして目立たせる
 // 文字（地名など）は出さない。フォントの読み込みも不要になる。
 import type { StyleSpecification } from 'maplibre-gl'
 
 const C = {
-  ground: '#071425', // 何もない所
-  town: '#0b1d33', // 住宅地
-  business: '#0f2440', // 商業・工業地
-  facility: '#13284a', // 学校・病院・競技場など
-  park: '#0c3036', // 公園・芝生（暗い青緑）
-  forest: '#0b3a35', // 森
-  farm: '#10303a', // 田畑
-  sand: '#1a2a44', // 砂地・グラウンド
-  water: '#1ad8ff', // 川・池（光るシアン）
-  waterEdge: '#9af4ff',
-  waterGlow: '#00b7ff',
-  road: '#0d2540', // 道の面
-  bigRoad: '#123257', // 大きな道の面
-  roadEdge: '#22d3ee', // 道のふち（光るライン）
-  roadCenter: '#5eead4', // 大きな道の中央線
-  path: '#2dd4bf', // 歩道・小道
-  rail: '#e879f9', // 線路（マゼンタ）
-  buildingLow: '#16264a', // 低い建物
-  buildingMid: '#223a6e', // 中くらい
-  buildingHigh: '#3b2a7e', // 高い建物（紫）
-  roofLow: '#2bb8e0', // 屋上の光るパネル（低い建物）
-  roofHigh: '#b07cf0', // 屋上の光るパネル（高い建物）
-  outline: '#22d3ee', // 建物の足元の光る輪郭
-  sky: '#030812',
-  horizon: '#12386b',
-  fog: '#0a1a33',
+  ground: '#dfe2db', // 何もない所（戸室石のような明るい灰緑）
+  town: '#d9ddd5', // 住宅地
+  business: '#d4d6d3', // 商業・工業地
+  facility: '#dcd8cc', // 学校・病院・競技場など
+  park: '#bcd3a9', // 公園・芝生（苔の色）
+  forest: '#a7c593', // 森
+  farm: '#cdd8b4', // 田畑
+  sand: '#e2dccb', // 砂地・グラウンド
+  water: '#2fae9f', // 川・池（翡翠色）
+  waterEdge: '#0b6b61',
+  canal: '#0e9e8e', // 用水の線（いちばん濃く）
+  canalEdge: '#075a51',
+  road: '#fbfbf7', // 道の面（白）
+  bigRoad: '#ffffff',
+  roadEdge: '#b4b8b0', // 道のふち
+  path: '#9aa196', // 歩道・小道
+  rail: '#8a8f99', // 線路
+  buildingLow: '#f4f5f1', // 低い建物（漆喰の白）
+  buildingHigh: '#e4e8ea', // 高い建物（少し青みのある白）
+  roof: '#c99a2e', // 屋上の金の板
+  outline: '#a3a89f', // 建物の足元の線
+  sky: '#cfe0e0',
+  horizon: '#eef0ea',
+  fog: '#e6e9e3',
 }
 
 // ズームに合わせて線の太さを変える（z14 → z19）。
@@ -88,9 +86,9 @@ export const gameMapStyle: StyleSpecification = {
       attribution: GAME_MAP_ATTRIBUTION,
     },
   },
-  // 建物を青白い光で照らす（横の面が少し暗くなり、立体に見える）
-  light: { anchor: 'viewport', color: '#a9d4ff', intensity: 0.35, position: [1.2, 200, 40] },
-  // 遠くは夜空と青い霞に溶けこませる
+  // 建物を斜めから照らす（横の面が少し暗くなり、白い建物でも立体に見える）
+  light: { anchor: 'viewport', color: '#ffffff', intensity: 0.45, position: [1.3, 210, 35] },
+  // 遠くは明るい空と霞に溶けこませる
   sky: {
     'sky-color': C.sky,
     'horizon-color': C.horizon,
@@ -136,7 +134,7 @@ export const gameMapStyle: StyleSpecification = {
       type: 'fill',
       source: 'osm',
       'source-layer': 'park',
-      paint: { 'fill-color': C.park, 'fill-outline-color': '#14b8a6' },
+      paint: { 'fill-color': C.park },
     },
     {
       id: 'water',
@@ -144,21 +142,19 @@ export const gameMapStyle: StyleSpecification = {
       source: 'osm',
       'source-layer': 'water',
       filter: ['!=', ['get', 'brunnel'], 'tunnel'],
-      paint: { 'fill-color': C.water, 'fill-opacity': 0.85, 'fill-outline-color': C.waterEdge },
+      paint: { 'fill-color': C.water, 'fill-outline-color': C.waterEdge },
     },
-    // 川・用水（線のデータ）。このゲームの主役なので、ぼかした太い線を下に敷いて光らせる
+    // 川・用水（線のデータ）。このゲームの主役なので、濃い縁取りをつけた翡翠色の太い線にする
     {
-      id: 'waterway-glow',
+      id: 'waterway-edge',
       type: 'line',
       source: 'osm',
       'source-layer': 'waterway',
       filter: ['!=', ['get', 'brunnel'], 'tunnel'],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': C.waterGlow,
-        'line-width': widthByClass({ cases: [[['river'], 14, 60], [['canal'], 12, 52]], other: [10, 40] }),
-        'line-blur': widthByClass({ cases: [[['river'], 10, 40], [['canal'], 9, 34]], other: [8, 26] }),
-        'line-opacity': 0.55,
+        'line-color': C.canalEdge,
+        'line-width': widthByClass({ cases: [[['river'], 6, 32], [['canal'], 5.5, 28]], other: [4.5, 20] }),
       },
     },
     {
@@ -168,14 +164,14 @@ export const gameMapStyle: StyleSpecification = {
       'source-layer': 'waterway',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
-        'line-color': C.water,
+        'line-color': C.canal,
         // stream / ditch / drain などは細め
         'line-width': widthByClass({ cases: [[['river'], 4, 26], [['canal'], 3.5, 22]], other: [2.5, 14] }),
-        // 暗渠（地下を流れる所）は点線で薄く
+        // 暗渠（地下を流れる所）は薄く
         'line-opacity': ['case', ['==', ['get', 'brunnel'], 'tunnel'], 0.35, 1],
       },
     },
-    // 道: ぼかした光るふち → 暗い面 → 大きな道は中央に点線
+    // 道: 灰色のふち → 白い面
     {
       id: 'road-edge',
       type: 'line',
@@ -183,7 +179,7 @@ export const gameMapStyle: StyleSpecification = {
       'source-layer': 'transportation',
       filter: ROAD_FILTER,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': C.roadEdge, 'line-width': ROAD_EDGE, 'line-blur': 1.5, 'line-opacity': 0.7 },
+      paint: { 'line-color': C.roadEdge, 'line-width': ROAD_EDGE },
     },
     {
       id: 'road',
@@ -198,22 +194,13 @@ export const gameMapStyle: StyleSpecification = {
       },
     },
     {
-      id: 'road-center',
-      type: 'line',
-      source: 'osm',
-      'source-layer': 'transportation',
-      minzoom: 15,
-      filter: ['all', ['!=', ['get', 'brunnel'], 'tunnel'], ['in', ['get', 'class'], ['literal', ['motorway', 'trunk', 'primary', 'secondary', 'tertiary']]]],
-      paint: { 'line-color': C.roadCenter, 'line-width': width(0.6, 2), 'line-dasharray': [4, 3], 'line-opacity': 0.6 },
-    },
-    {
       id: 'path',
       type: 'line',
       source: 'osm',
       'source-layer': 'transportation',
       filter: ['==', ['get', 'class'], 'path'],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': C.path, 'line-width': width(0.8, 4), 'line-dasharray': [2, 1.5], 'line-opacity': 0.75 },
+      paint: { 'line-color': C.path, 'line-width': width(0.8, 3.5), 'line-dasharray': [2, 1.5] },
     },
     {
       id: 'rail',
@@ -221,18 +208,18 @@ export const gameMapStyle: StyleSpecification = {
       source: 'osm',
       'source-layer': 'transportation',
       filter: ['all', ['in', ['get', 'class'], ['literal', ['rail', 'transit']]], ['!=', ['get', 'brunnel'], 'tunnel']],
-      paint: { 'line-color': C.rail, 'line-width': width(1, 5), 'line-dasharray': [3, 2], 'line-opacity': 0.8 },
+      paint: { 'line-color': C.rail, 'line-width': width(1, 5), 'line-dasharray': [3, 2] },
     },
-    // 建物の足元の光る輪郭（SF の構造物が地面から浮かび上がって見える）
+    // 建物の足元の線（白い建物が明るい地面に溶けないように）
     {
       id: 'building-outline',
       type: 'line',
       source: 'osm',
       'source-layer': 'building',
       minzoom: 15,
-      paint: { 'line-color': C.outline, 'line-width': width(0.6, 2.5), 'line-blur': 0.8, 'line-opacity': 0.55 },
+      paint: { 'line-color': C.outline, 'line-width': width(0.5, 2) },
     },
-    // 現実の建物を、高さで色が変わる金属の構造物として立てる（形と位置はそのまま）
+    // 現実の建物を、漆喰のような白い構造物として立てる（形と位置はそのまま）
     {
       id: 'building',
       type: 'fill-extrusion',
@@ -241,27 +228,26 @@ export const gameMapStyle: StyleSpecification = {
       minzoom: 14,
       filter: ['!=', ['get', 'hide_3d'], true],
       paint: {
-        'fill-extrusion-color': byHeight(C.buildingLow, C.buildingMid, C.buildingHigh),
+        'fill-extrusion-color': byHeight(C.buildingLow, C.buildingLow, C.buildingHigh),
         'fill-extrusion-height': BUILDING_H,
         'fill-extrusion-base': BUILDING_BASE,
-        'fill-extrusion-opacity': 0.92,
+        'fill-extrusion-opacity': 0.95,
         'fill-extrusion-vertical-gradient': true,
       },
     },
-    // 屋上の光るパネル（建物の上に薄い板を重ねる）
+    // 高い建物（10m 以上）だけ、屋上に金箔のような金の板をのせる。全部にのせると用水より目立つため
     {
       id: 'building-roof',
       type: 'fill-extrusion',
       source: 'osm',
       'source-layer': 'building',
       minzoom: 15,
-      filter: ['!=', ['get', 'hide_3d'], true],
+      filter: ['all', ['!=', ['get', 'hide_3d'], true], ['>=', ['coalesce', ['get', 'render_height'], 0], 10]],
       paint: {
-        'fill-extrusion-color': byHeight(C.roofLow, C.roofLow, C.roofHigh),
+        'fill-extrusion-color': C.roof,
         'fill-extrusion-base': BUILDING_H,
-        'fill-extrusion-height': ['+', BUILDING_H, 0.4] as unknown as number,
-        // 強すぎると建物が青い箱に見え、主役の用水が目立たなくなるので、うっすら光る程度にする
-        'fill-extrusion-opacity': 0.35,
+        'fill-extrusion-height': ['+', BUILDING_H, 0.6] as unknown as number,
+        'fill-extrusion-opacity': 0.95,
         'fill-extrusion-vertical-gradient': false,
       },
     },

@@ -19,7 +19,7 @@ export function CompleteScreen({ spots, onBackToMap, onHome }: Props) {
   const [elapsed] = useState(elapsedText)
   return (
     <main className="screen clear">
-      <p className="clear-title">🎉 コンプリート！</p>
+      <p className="clear-title">コンプリート！</p>
       <p>すべてのスポットをクリアしたよ。おつかれさま！</p>
       <div className="badges">
         {spots.map((s) => (
