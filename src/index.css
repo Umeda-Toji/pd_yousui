@@ -1,14 +1,26 @@
+/*
+ * 見た目のテーマ:「未来都市を探検する」SF のゲーム画面。
+ * 夜のような濃い紺の地に、シアンの光るライン。パネルやボタンは角を斜めに切り落とした形にする。
+ * 小中学生が歩きながら見るので、文字は大きく、明るい文字と暗い地で読みやすい明るさの差を保つ。
+ */
 :root {
-  --blue: #1565c0;
-  --blue-light: #e3f2fd;
-  --green: #2e7d32;
-  --red: #c62828;
-  --orange: #e65100;
-  --text: #1a1a1a;
-  --muted: #555;
-  --bg: #f5f9fc;
-  --card: #fff;
-  --radius: 14px;
+  --cyan: #22d3ee;
+  --cyan-soft: rgb(34 211 238 / 0.35);
+  --line: rgb(34 211 238 / 0.55);
+  --blue: #3b82f6;
+  --violet: #a78bfa;
+  --green: #34d399;
+  --red: #fb7185;
+  --orange: #fbbf24;
+  --text: #e6f4ff;
+  --muted: #9cc0d8;
+  --bg: #040b16;
+  --panel: rgb(7 20 38 / 0.88);
+  --panel-solid: #0a1a30;
+  --radius: 4px;
+  /* パネル・ボタンの角を切り落とす大きさ */
+  --cut: 12px;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   /* Androidアプリ（Capacitor）では --safe-area-inset-* が注入される。ブラウザでは env() を使う */
   --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
@@ -17,6 +29,7 @@
   line-height: 1.6;
   color: var(--text);
   background: var(--bg);
+  color-scheme: dark;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -32,8 +45,13 @@ body,
 }
 
 body {
-  background: var(--bg);
   min-width: 320px;
+  /* うっすらとした方眼と、上からの青い光 */
+  background:
+    radial-gradient(ellipse at 50% -10%, rgb(34 211 238 / 0.18), transparent 60%),
+    repeating-linear-gradient(0deg, rgb(34 211 238 / 0.05) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgb(34 211 238 / 0.05) 0 1px, transparent 1px 32px),
+    var(--bg);
 }
 
 h1,
@@ -44,10 +62,31 @@ h2 {
 
 h2 {
   font-size: 1.25rem;
+  color: #f0fbff;
 }
 
 rt {
   font-size: 0.55em;
+  color: var(--muted);
+}
+
+/* 角を切り落とした形（左上と右下） */
+.cut-corners,
+.card,
+.hud-panel,
+.btn,
+.banner {
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+
+/* 英字の小さなラベル（SPOT / TARGET など） */
+.hud-label {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  color: var(--cyan);
+  font: 700 11px/1.4 var(--mono);
+  letter-spacing: 0.2em;
 }
 
 /* ---------- 共通 ---------- */
@@ -62,10 +101,22 @@ rt {
 }
 
 .card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 16px;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.1);
+  position: relative;
+  background: linear-gradient(180deg, rgb(13 34 60 / 0.92), var(--panel));
+  border: 1px solid var(--line);
+  padding: 16px 18px;
+  box-shadow: inset 0 0 24px rgb(34 211 238 / 0.1);
+}
+
+/* パネルの上辺の光るライン */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--cut);
+  right: 30%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--cyan), transparent);
 }
 
 .btn {
@@ -78,33 +129,56 @@ rt {
   padding: 10px 16px;
   font: inherit;
   font-weight: 700;
-  border: 2px solid var(--blue);
-  border-radius: var(--radius);
-  background: #fff;
-  color: var(--blue);
+  letter-spacing: 0.04em;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: linear-gradient(180deg, rgb(34 211 238 / 0.16), rgb(34 211 238 / 0.04)), var(--panel-solid);
+  color: var(--cyan);
+  text-shadow: 0 0 8px rgb(34 211 238 / 0.6);
   cursor: pointer;
+  transition:
+    background 0.15s,
+    filter 0.15s;
 }
 
-.btn:disabled {
-  border-color: #bbb;
-  color: #777;
-  background: #eee;
-  cursor: not-allowed;
-}
-
-.btn-primary {
-  background: var(--blue);
-  color: #fff;
-  font-size: 1.15rem;
-}
-
-.btn-primary:disabled {
-  background: #9e9e9e;
-  color: #fff;
+.btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgb(34 211 238 / 0.28), rgb(34 211 238 / 0.08)), var(--panel-solid);
 }
 
 .btn:active:not(:disabled) {
   transform: translateY(1px);
+  filter: brightness(1.2);
+}
+
+.btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+
+.btn:disabled {
+  border: 1px dashed rgb(156 192 216 / 0.45);
+  color: #8aa4b8;
+  background: rgb(30 50 75 / 0.6);
+  text-shadow: none;
+  cursor: not-allowed;
+}
+
+/* 主ボタン: 光るシアンの帯 */
+.btn-primary {
+  border-color: transparent;
+  background: linear-gradient(90deg, #22d3ee, #3b82f6);
+  color: #021320;
+  text-shadow: none;
+  font-size: 1.15rem;
+  filter: drop-shadow(0 0 8px rgb(34 211 238 / 0.55));
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(90deg, #67e8f9, #60a5fa);
+}
+
+.btn-primary:disabled {
+  filter: none;
 }
 
 .btn-row {
@@ -134,49 +208,54 @@ rt {
   padding: 4px 10px;
   font: inherit;
   font-size: 0.85rem;
-  border-radius: 8px;
+  font-weight: 700;
   border: 1px solid currentColor;
-  background: #fff;
+  border-radius: 0;
+  background: rgb(255 255 255 / 0.06);
   color: inherit;
+  cursor: pointer;
 }
 
+/* 案内（位置情報など）。左に色の帯をつけたパネル */
 .banner {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 0.95rem;
+  padding: 8px 12px 8px 14px;
+  font-size: 0.92rem;
   line-height: 1.5;
+  background: var(--panel);
+  border-left: 5px solid var(--cyan);
+  color: var(--text);
+  backdrop-filter: blur(4px);
 }
 
 .banner-info {
-  background: var(--blue-light);
+  border-left-color: var(--cyan);
 }
 
 .banner-warn {
-  background: #fff3e0;
-  color: #7a2e00;
-  border-left: 6px solid var(--orange);
+  border-left-color: var(--orange);
+  color: #ffe9b3;
 }
 
 .banner-error {
-  background: #ffebee;
-  color: #8e0000;
-  border-left: 6px solid var(--red);
+  border-left-color: var(--red);
+  color: #ffd4dc;
 }
 
 .banner-debug {
-  background: #ede7f6;
-  color: #311b92;
+  border-left-color: var(--violet);
+  color: #e3dbff;
 }
 
 .result {
   margin: 0;
-  font-weight: 700;
-  font-size: 1.15rem;
+  font-weight: 800;
+  font-size: 1.2rem;
 }
 
 .result-ok {
   color: var(--green);
+  text-shadow: 0 0 12px rgb(52 211 153 / 0.7);
 }
 
 .result-ng {
@@ -191,21 +270,28 @@ rt {
 
 /* ---------- ホーム ---------- */
 .home .title {
-  font-size: 1.8rem;
-  color: var(--blue);
+  font-size: 1.9rem;
   text-align: center;
   margin-top: 16px;
+  background: linear-gradient(90deg, #67e8f9, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgb(34 211 238 / 0.45));
 }
 
 .home .title span {
   display: block;
   font-size: 3rem;
+  color: initial;
 }
 
 .course-name {
   margin: 0;
   text-align: center;
   color: var(--muted);
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
 }
 
 .lead {
@@ -213,10 +299,14 @@ rt {
 }
 
 .safety {
-  background: #fffde7;
-  border: 2px solid #f9a825;
-  border-radius: var(--radius);
+  background: rgb(251 191 36 / 0.08);
+  border: 1px solid rgb(251 191 36 / 0.7);
+  border-left-width: 6px;
   padding: 14px 16px;
+}
+
+.safety h2 {
+  color: var(--orange);
 }
 
 .safety ul {
@@ -239,6 +329,7 @@ rt {
 .agree input {
   width: 28px;
   height: 28px;
+  accent-color: var(--cyan);
 }
 
 .home-footer {
@@ -247,51 +338,21 @@ rt {
   justify-content: space-between;
 }
 
-/* ---------- 地図 ---------- */
-.map-screen {
+/* ---------- 地図（画面いっぱいの地図に HUD を重ねる） ---------- */
+.map-screen.hud-screen {
+  position: relative;
   height: 100%;
   min-height: 0;
   max-width: none;
+  margin: 0;
   padding: 0;
-  gap: 0;
-}
-
-.map-header {
-  padding: calc(10px + var(--sat)) 12px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: #fff;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
-  z-index: 2;
-}
-
-.progress-text {
-  font-size: 1.1rem;
-}
-
-.progress-text strong {
-  font-size: 1.5rem;
-  color: var(--green);
-}
-
-.progress-track {
-  height: 10px;
-  border-radius: 5px;
-  background: #e0e0e0;
   overflow: hidden;
+  background: #071425;
 }
 
-.progress-fill {
-  height: 100%;
-  background: var(--green);
-  transition: width 0.3s;
-}
-
-.map-wrap {
-  position: relative;
-  flex: 1;
-  min-height: 200px;
+.hud-screen .map-wrap {
+  position: absolute;
+  inset: 0;
 }
 
 /* MapLibre の CSS（.maplibregl-map { position: relative }）に負けないよう、親のクラスも付けて指定する */
@@ -300,23 +361,218 @@ rt {
   inset: 0;
 }
 
+/* HUD: 地図の上に重ねる表示。すきまの部分は地図を触れるようにする */
+.hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.hud-top {
+  top: 0;
+  padding: calc(10px + var(--sat)) 10px 0;
+}
+
+.hud-bottom {
+  bottom: 0;
+  padding: 24px 10px calc(12px + var(--sab));
+  background: linear-gradient(180deg, transparent, rgb(4 11 22 / 0.75) 45%);
+}
+
+.hud-panel {
+  position: relative;
+  padding: 8px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 18px rgb(34 211 238 / 0.12);
+  backdrop-filter: blur(4px);
+}
+
+/* 進捗ゲージ */
+.progress-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+}
+
+.progress-text strong {
+  font: 800 1.6rem/1 var(--mono);
+  color: var(--green);
+  text-shadow: 0 0 10px rgb(52 211 153 / 0.8);
+}
+
+.progress-pct {
+  margin-left: auto;
+  font: 700 0.95rem var(--mono);
+  color: var(--cyan);
+}
+
+.progress-track {
+  position: relative;
+  height: 14px;
+  margin-top: 6px;
+  background: rgb(34 211 238 / 0.1);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transform: skewX(-20deg);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22d3ee, #34d399);
+  box-shadow: 0 0 12px rgb(52 211 153 / 0.9);
+  transition: width 0.5s;
+}
+
+/* ゲージの区切り（スポットの数だけ区切る） */
+.progress-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(100% / var(--segments, 10) - 2px),
+    #06101e calc(100% / var(--segments, 10) - 2px) calc(100% / var(--segments, 10))
+  );
+}
+
+/* 目標（いちばん近いスポット）のパネル */
+.hud-target {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hud-target-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hud-target-name {
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.hud-target-text {
+  font-size: 0.95rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* レーダー（回る光） */
+.hud-radar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle, var(--cyan) 0 3px, transparent 4px),
+    radial-gradient(circle, transparent 0 14px, rgb(34 211 238 / 0.35) 15px, transparent 16px),
+    conic-gradient(from 0deg, rgb(34 211 238 / 0.55), transparent 25%),
+    rgb(34 211 238 / 0.06);
+  animation: radar 2.4s linear infinite;
+}
+
+/* ミッションができるときは、目標パネルを黄色く光らせる */
+.hud-target.is-alert {
+  border-color: var(--orange);
+  box-shadow:
+    inset 0 0 18px rgb(251 191 36 / 0.25),
+    0 0 12px rgb(251 191 36 / 0.4);
+}
+
+.hud-target.is-alert .hud-label {
+  color: var(--orange);
+  border-color: var(--orange);
+}
+
+.hud-target.is-alert .hud-target-text {
+  color: #ffe9b3;
+}
+
+.hud-target.is-alert .hud-radar {
+  border-color: var(--orange);
+  background:
+    radial-gradient(circle, var(--orange) 0 3px, transparent 4px),
+    radial-gradient(circle, transparent 0 14px, rgb(251 191 36 / 0.4) 15px, transparent 16px),
+    conic-gradient(from 0deg, rgb(251 191 36 / 0.65), transparent 25%),
+    rgb(251 191 36 / 0.08);
+}
+
+/* 下のボタンの列: [一覧] [ミッション開始] [ホーム] */
+.hud-actions {
+  display: grid;
+  grid-template-columns: 64px 1fr 64px;
+  gap: 8px;
+}
+
+.hud-icon-btn {
+  flex-direction: column;
+  gap: 0;
+  padding: 4px;
+  --cut: 8px;
+}
+
+.hud-icon-btn span {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.hud-icon-btn small {
+  font-size: 0.72rem;
+  letter-spacing: 0;
+}
+
+.hud-main-btn {
+  min-height: 64px;
+  line-height: 1.3;
+}
+
+.hud-main-btn:disabled {
+  font-size: 0.95rem;
+}
+
+/* ミッションを始められるときは、主ボタンを黄色く光らせて脈打たせる */
+.hud-main-btn.is-ready {
+  background: linear-gradient(90deg, #fbbf24, #f97316);
+  color: #1c0d00;
+  font-size: 1.3rem;
+  animation: ready-glow 1.2s ease-in-out infinite;
+}
+
+/* 「現在地」ボタン（HUD の下のパネルと重ならない高さに置く） */
 .map-locate {
   position: absolute;
-  right: 12px;
-  bottom: 28px;
-  z-index: 1000;
+  right: 10px;
+  bottom: calc(var(--hud-bottom-h, 160px) + 8px);
+  z-index: 6;
   display: flex;
   align-items: center;
   gap: 4px;
   min-height: 52px;
   padding: 0 16px;
-  border-radius: 26px;
-  border: 2px solid var(--blue);
-  background: #fff;
-  color: var(--blue);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--cyan);
   font: inherit;
   font-weight: 700;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  backdrop-filter: blur(4px);
 }
 
 .map-locate span {
@@ -327,23 +583,46 @@ rt {
   opacity: 0.5;
 }
 
-.map-footer {
-  padding: 10px 12px calc(12px + var(--sab));
+/* 主人公を追いかけている間は「現在地」ボタンを光らせる */
+.map-locate.is-following {
+  background: linear-gradient(90deg, #22d3ee, #3b82f6);
+  color: #021320;
+  border-color: transparent;
+}
+
+/* 地図のクレジット（© OpenStreetMap contributors など）。HUD と重ならない高さに置き、暗い画面になじませる */
+.hud-screen .maplibregl-ctrl-bottom-left {
+  bottom: calc(var(--hud-bottom-h, 160px) + 4px);
+}
+
+.hud-screen .maplibregl-ctrl-attrib {
+  background: rgb(4 11 22 / 0.8);
+  color: var(--muted);
+}
+
+.hud-screen .maplibregl-ctrl-attrib a {
+  color: var(--cyan);
+}
+
+.hud-screen .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+
+.hud-screen .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: rgb(4 11 22 / 0.8);
+}
+
+.map-loading {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  background: #fff;
-  box-shadow: 0 -1px 4px rgb(0 0 0 / 0.15);
-  z-index: 2;
-}
-
-.nearest {
-  margin: 0;
-  text-align: center;
+  align-items: center;
+  justify-content: center;
+  background: #071425;
+  color: var(--cyan);
   font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
-/* ピン：未クリアは赤の「?」、クリア済みは緑でバッジと✓ */
+/* ピン：未クリアは赤紫の「?」、クリア済みは緑でバッジと✓（色だけでなく記号でも区別） */
 .pin-wrap {
   width: 44px;
   height: 44px;
@@ -362,23 +641,24 @@ rt {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 3px solid #fff;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.4);
+  border: 2px solid #e0f7ff;
 }
 
 .pin span {
   transform: rotate(45deg);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
   color: #fff;
 }
 
 .pin-todo {
-  background: var(--red);
+  background: linear-gradient(135deg, #fb7185, #c026d3);
+  box-shadow: 0 0 14px rgb(232 121 249 / 0.8);
 }
 
 .pin-done {
-  background: var(--green);
+  background: linear-gradient(135deg, #34d399, #0891b2);
+  box-shadow: 0 0 14px rgb(52 211 153 / 0.8);
 }
 
 .pin-done b {
@@ -390,7 +670,7 @@ rt {
   height: 22px;
   border-radius: 50%;
   background: #fff;
-  color: var(--green);
+  color: #047857;
   font-size: 15px;
   line-height: 22px;
   text-align: center;
@@ -399,15 +679,22 @@ rt {
 .maplibregl-popup-content {
   font-size: 16px;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 0;
+  background: var(--panel-solid);
+  color: var(--text);
+  border: 1px solid var(--line);
+  box-shadow: 0 0 14px rgb(34 211 238 / 0.35);
 }
 
-.map-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #9fe3a0;
-  font-weight: 700;
+.maplibregl-popup-tip {
+  display: none;
+}
+
+.maplibregl-popup-close-button {
+  color: var(--muted);
+  font-size: 20px;
+  width: 32px;
+  height: 32px;
 }
 
 /* 近くに来たスポットに出る、タップできるマーク（色だけでなく「!」と「タップ！」の文字でも知らせる） */
@@ -419,93 +706,58 @@ rt {
   cursor: pointer;
 }
 
+/* 地図がマークの要素の transform で位置を決めるので、はねる動きは内側の要素につける */
 .tap-mark-body {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   animation: tap-bounce 1.2s ease-in-out infinite;
 }
 
+/* 六角形の「!」 */
 .tap-mark-icon {
   position: relative;
   z-index: 1;
   width: 72px;
-  height: 72px;
-  border-radius: 50%;
+  height: 80px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 35% 30%, #ffd54f, var(--orange));
-  border: 4px solid #fff;
-  box-shadow: 0 4px 10px rgb(0 0 0 / 0.35);
-  color: #fff;
-  font-size: 40px;
-  font-weight: 800;
-  text-shadow: 0 2px 2px rgb(0 0 0 / 0.3);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(180deg, #fde68a, #f59e0b 55%, #ea580c);
+  color: #1c0d00;
+  font-size: 42px;
+  font-weight: 900;
+  filter: drop-shadow(0 0 10px rgb(251 191 36 / 0.9));
 }
 
 /* 外側に広がる輪（ここをタップできると気づかせる） */
 .tap-mark-ring {
   position: absolute;
-  top: 0;
+  top: 4px;
   left: 50%;
   width: 72px;
   height: 72px;
   margin-left: -36px;
   border-radius: 50%;
-  background: rgb(255 152 0 / 0.5);
+  border: 3px solid rgb(251 191 36 / 0.9);
   animation: tap-ring 1.4s ease-out infinite;
 }
 
 .tap-mark-label {
-  padding: 2px 10px;
-  border-radius: 12px;
-  background: #fff;
+  padding: 2px 12px;
+  background: var(--panel-solid);
+  border: 1px solid var(--orange);
   color: var(--orange);
   font-size: 16px;
   font-weight: 800;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+  letter-spacing: 0.08em;
 }
 
-.tap-mark:focus-visible .tap-mark-icon {
-  outline: 4px solid var(--blue);
-  outline-offset: 2px;
-}
-
-@keyframes tap-bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes tap-ring {
-  0% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(1.9);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tap-mark-body,
-  .tap-mark-ring {
-    animation: none;
-  }
-}
-
-/* 主人公を追いかけている間は「現在地」ボタンを塗りつぶす */
-.map-locate.is-following {
-  background: var(--blue);
-  color: #fff;
+.tap-mark:focus-visible .tap-mark-label {
+  outline: 3px solid #fff;
 }
 
 /* ---------- ミッション（地図に重ねる） ---------- */
@@ -513,7 +765,8 @@ rt {
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(2 8 18 / 0.72);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -527,13 +780,21 @@ rt {
   flex-direction: column;
   gap: 12px;
   text-align: center;
+  border-color: var(--orange);
+  animation: panel-in 0.25s ease-out;
+}
+
+.mission::before {
+  background: linear-gradient(90deg, var(--orange), transparent);
 }
 
 .eyebrow {
   margin: 0;
   color: var(--orange);
-  font-weight: 700;
+  font-weight: 800;
   font-size: 1.1rem;
+  letter-spacing: 0.15em;
+  text-shadow: 0 0 10px rgb(251 191 36 / 0.7);
 }
 
 .mission-text {
@@ -563,23 +824,30 @@ rt {
   justify-content: flex-start;
   text-align: left;
   color: var(--text);
+  text-shadow: none;
 }
 
 .choice-mark {
   flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--blue);
-  color: #fff;
+  width: 34px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--cyan);
+  color: #021320;
+  font-family: var(--mono);
+  font-weight: 800;
 }
 
 .choice-wrong {
   border-color: var(--red);
-  background: #ffebee;
+  background: rgb(251 113 133 / 0.14);
+}
+
+.choice-wrong .choice-mark {
+  background: var(--red);
 }
 
 .choice-x {
@@ -596,13 +864,19 @@ rt {
 .clear-title {
   margin: 0;
   font-size: 2rem;
-  font-weight: 800;
-  color: var(--orange);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: linear-gradient(90deg, #fde68a, #fbbf24, #f97316);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgb(251 191 36 / 0.6));
 }
 
 .reward {
   font-size: 7rem;
   line-height: 1.2;
+  filter: drop-shadow(0 0 24px rgb(34 211 238 / 0.8));
   animation: pop 0.5s ease-out;
 }
 
@@ -612,26 +886,6 @@ rt {
   font-weight: 700;
 }
 
-@keyframes pop {
-  0% {
-    transform: scale(0.3);
-    opacity: 0;
-  }
-  80% {
-    transform: scale(1.15);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reward {
-    animation: none;
-  }
-}
-
 .badges {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
@@ -639,17 +893,20 @@ rt {
 }
 
 .badge {
-  background: #fff;
-  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
   padding: 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
   font-size: 0.8rem;
+  --cut: 8px;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
 }
 
 .badge-emoji {
   font-size: 2.5rem;
+  filter: drop-shadow(0 0 8px rgb(34 211 238 / 0.6));
 }
 
 /* ---------- 一覧 ---------- */
@@ -666,10 +923,10 @@ rt {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #fff;
-  border-radius: var(--radius);
-  padding: 12px;
+  background: var(--panel);
+  border: 1px solid rgb(34 211 238 / 0.25);
   border-left: 6px solid var(--red);
+  padding: 12px;
 }
 
 .spot-list li.done {
@@ -698,6 +955,7 @@ rt {
 
 .kv dt {
   font-weight: 700;
+  color: var(--cyan);
 }
 
 .kv dd {
@@ -708,10 +966,86 @@ rt {
 .log {
   width: 100%;
   min-height: 280px;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: 0.8rem;
   padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+  border-radius: 0;
+  border: 1px solid var(--line);
+  background: #020812;
+  color: #a5f3fc;
 }
 
+/* ---------- 動き ---------- */
+@keyframes pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  80% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes panel-in {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes radar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ready-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgb(251 191 36 / 0.6));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgb(251 191 36 / 1));
+  }
+}
+
+@keyframes tap-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes tap-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* 動きを減らす設定の人には、動きを止める */
+@media (prefers-reduced-motion: reduce) {
+  .reward,
+  .mission,
+  .hud-radar,
+  .hud-main-btn.is-ready,
+  .tap-mark-body,
+  .tap-mark-ring {
+    animation: none;
+  }
+}

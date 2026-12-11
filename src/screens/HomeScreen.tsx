@@ -20,7 +20,7 @@ export function HomeScreen({ courseName, onStart, onReset, onOpenDebug }: Props)
       <p className="lead">
         金沢の用水ぞいを歩いて、スポットをめぐろう。
         <br />
-        スポットに近づくとミッションが始まるよ。
+        スポットに近づくとマークが出るよ。タップしてミッションに挑戦！
         <br />
         クイズに答えてバッジを集めよう！
       </p>
