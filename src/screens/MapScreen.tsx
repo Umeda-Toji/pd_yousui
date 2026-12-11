@@ -41,6 +41,9 @@ export function MapScreen(props: Props) {
   const topRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
+  // スポットに近づいてマークが出たら、上に「はっけん！」のお知らせを少しだけ出す（CSS の動きで 3 秒後に消える）
+  const toastSpot = props.nearbySpotId ? spots.find((s) => s.id === props.nearbySpotId) : null
+
   // HUD の高さを CSS に渡す（地図のクレジット表示や「現在地」ボタンを HUD と重ならない位置に置くため）
   useEffect(() => {
     const screen = screenRef.current
@@ -98,6 +101,12 @@ export function MapScreen(props: Props) {
           onClearDebugPosition={props.onClearDebugPosition}
           onRetry={props.onRetryGeo}
         />
+        {toastSpot && (
+          <div key={toastSpot.id} className="discover-toast" role="status">
+            <strong>スポットはっけん！</strong>
+            <span>{toastSpot.name}のマークをタップしよう</span>
+          </div>
+        )}
         {props.debug && !props.usingDebugPosition && (
           <div className="banner banner-debug">デバッグ：地図をタップ／長押しすると現在地を動かせます</div>
         )}

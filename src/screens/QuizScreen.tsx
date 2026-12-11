@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Spot } from '../types'
 import { RubyText } from '../components/RubyText'
+import { GoldBurst } from '../components/GoldBurst'
 
 type Props = {
   spot: Spot
@@ -16,6 +17,8 @@ const MARKS = ['A', 'B', 'C', 'D']
 export function QuizScreen({ spot, onCorrect, onNext, onBack }: Props) {
   const [solved, setSolved] = useState(false)
   const [wrongIndex, setWrongIndex] = useState<number | null>(null)
+  // まちがえるたびに数を増やし、ゆれる演出を毎回やり直す（key に使う）
+  const [wrongCount, setWrongCount] = useState(0)
 
   const answer = (i: number) => {
     if (i === spot.quiz.answerIndex) {
@@ -23,6 +26,7 @@ export function QuizScreen({ spot, onCorrect, onNext, onBack }: Props) {
       onCorrect()
     } else {
       setWrongIndex(i)
+      setWrongCount((n) => n + 1)
     }
   }
 
@@ -38,7 +42,10 @@ export function QuizScreen({ spot, onCorrect, onNext, onBack }: Props) {
   if (solved) {
     return (
       <main className="screen quiz">
-        <p className="result result-ok">⭕ せいかい！</p>
+        <div className="result-wrap">
+          <GoldBurst />
+          <p className="result result-ok">⭕ せいかい！</p>
+        </div>
         {explanation}
         <button type="button" className="btn btn-primary" onClick={onNext}>
           つぎへ
@@ -58,7 +65,7 @@ export function QuizScreen({ spot, onCorrect, onNext, onBack }: Props) {
         <div className="choices">
           {spot.quiz.choices.map((c, i) => (
             <button
-              key={i}
+              key={wrongIndex === i ? `${i}-${wrongCount}` : i}
               type="button"
               className={`btn choice ${wrongIndex === i ? 'choice-wrong' : ''}`}
               onClick={() => answer(i)}
