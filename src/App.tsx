@@ -26,9 +26,8 @@ export default function App() {
   const [started, setStarted] = useState(false)
   const [activeSpotId, setActiveSpotId] = useState<string | null>(null)
   const [debugPosition, setDebugPosition] = useState<Position | null>(null)
-  // 「あとで」を押したスポット。範囲から出ると解除され、また近づくと再表示する
-  const [dismissedId, setDismissedId] = useState<string | null>(null)
-  const [prevNearbyId, setPrevNearbyId] = useState<string | null>(null)
+  // ミッション画面を開いているスポット。近くのスポットのマークをタップすると開く
+  const [missionOpenId, setMissionOpenId] = useState<string | null>(null)
 
   const { clearedIds, markCleared, reset } = useProgress()
   const geo = useGeolocation(started)
@@ -59,18 +58,15 @@ export default function App() {
     return best
   }, [spots, position, clearedIds])
 
+  // 判定距離に入ったスポット。地図のこのスポットに、タップできるマークが出る
   const nearbyId = nearest && nearest.distanceM <= triggerRadiusM ? nearest.spot.id : null
-  if (nearbyId !== prevNearbyId) {
-    setPrevNearbyId(nearbyId)
-    setDismissedId(null)
-  }
-  const missionSpot = screen === 'map' && nearbyId && dismissedId !== nearbyId ? nearest!.spot : null
+  // ミッション画面は、マーク（または下の「ミッション開始」ボタン）を押したときだけ出す。範囲から出たら閉じる
+  const missionSpot = screen === 'map' && nearbyId && missionOpenId === nearbyId ? nearest!.spot : null
 
-  // ミッションが出たら振動で知らせる（画面を見続けなくてよいように）
-  const missionSpotId = missionSpot?.id
+  // マークが出たら振動で知らせる（画面を見続けなくてよいように）
   useEffect(() => {
-    if (missionSpotId) navigator.vibrate?.(200)
-  }, [missionSpotId])
+    if (nearbyId) navigator.vibrate?.(200)
+  }, [nearbyId])
 
   const activeSpot = spots?.find((s) => s.id === activeSpotId) ?? null
   const allCleared = !!spots && spots.length > 0 && spots.every((s) => clearedIds.includes(s.id))
@@ -181,7 +177,8 @@ export default function App() {
         usingDebugPosition={debugPosition !== null}
         nearest={nearest}
         canStartMission={nearbyId !== null}
-        onStartMission={() => setDismissedId(null)}
+        nearbySpotId={nearbyId}
+        onStartMission={() => setMissionOpenId(nearbyId)}
         onSetDebugPosition={handleSetDebugPosition}
         onClearDebugPosition={() => setDebugPosition(null)}
         onRetryGeo={geo.retry}
@@ -194,9 +191,10 @@ export default function App() {
           spot={missionSpot}
           onOk={() => {
             setActiveSpotId(missionSpot.id)
+            setMissionOpenId(null)
             setScreen('quiz')
           }}
-          onLater={() => setDismissedId(missionSpot.id)}
+          onLater={() => setMissionOpenId(null)}
         />
       )}
     </>

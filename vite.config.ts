@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [react()],
   base: './',
   build: {
-    // three.js（3D キャラクター）は地図を開いたときに別ファイルで読み込むので、その大きさ（約 630kB）までは警告しない
-    chunkSizeWarningLimit: 700,
+    // 地図（MapLibre、約 1.1MB）と three.js（3D キャラクター、約 630kB）は
+    // 地図を開いたときに別ファイルで読み込むので、その大きさまでは警告しない
+    chunkSizeWarningLimit: 1200,
   },
 })
